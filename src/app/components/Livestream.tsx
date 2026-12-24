@@ -393,9 +393,6 @@ export const Livestream = () => {
 
                 // Progressive loading for faster start
                 progressive: true,
-
-                // Faster level switching
-                nextLoadLevel: -1,
             });
 
             hls.loadSource(playbackUrl);
@@ -409,11 +406,6 @@ export const Livestream = () => {
                 }).catch(() => {
                     setIsPlaying(false);
                 });
-            });
-
-            // Only show buffering on actual stalls, not during normal loading
-            hls.on(Hls.Events.BUFFER_STALLED_ERROR, () => {
-                setIsBuffering(true);
             });
 
             hls.on(Hls.Events.FRAG_BUFFERED, () => {
@@ -437,7 +429,9 @@ export const Livestream = () => {
                             hls.destroy();
                             break;
                     }
-                } else if (data.details === 'bufferStalledError') {
+                } else if (data.details === Hls.ErrorDetails.BUFFER_STALLED_ERROR) {
+                    // Only show buffering on actual stalls, not during normal loading
+                    setIsBuffering(true);
                     if (hls.liveSyncPosition) {
                         video.currentTime = hls.liveSyncPosition;
                     }
