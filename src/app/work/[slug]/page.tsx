@@ -30,12 +30,9 @@ export function generateMetadata({ params }: WorkParams) {
 		publishedAt: publishedTime,
 		summary: description,
 		images,
-		image,
 		team,
 	} = post.metadata
-	let ogImage = image
-		? `https://${baseURL}${image}`
-		: `https://${baseURL}/og?title=${title}`;
+	const ogImage = `${baseURL}${person.avatar}`;
 
 	return {
 		title,
@@ -47,10 +44,11 @@ export function generateMetadata({ params }: WorkParams) {
 			description,
 			type: 'article',
 			publishedTime,
-			url: `https://${baseURL}/work/${post.slug}`,
+			url: `${baseURL}/work/${post.slug}`,
 			images: [
 				{
-					src: "avatar.jpg",
+					url: ogImage,
+					alt: title,
 				},
 			],
 		},
@@ -58,7 +56,7 @@ export function generateMetadata({ params }: WorkParams) {
 			card: 'summary_large_image',
 			title,
 			description,
-			images: "avatar.jpg",
+			images: [ogImage],
 		},
 	}
 }
@@ -91,9 +89,9 @@ export default function Project({ params }: WorkParams) {
 						dateModified: post.metadata.publishedAt,
 						description: post.metadata.summary,
 						image: post.metadata.image
-							? `https://${baseURL}${post.metadata.image}`
-							: `https://${baseURL}/og?title=${post.metadata.title}`,
-							url: `https://${baseURL}/work/${post.slug}`,
+							? `${baseURL}${post.metadata.image}`
+							: `${baseURL}/og?title=${encodeURIComponent(post.metadata.title)}`,
+							url: `${baseURL}/work/${post.slug}`,
 						author: {
 							'@type': 'Person',
 							name: person.name,

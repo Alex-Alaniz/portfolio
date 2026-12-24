@@ -15,7 +15,7 @@ export function generateMetadata() {
 			title,
 			description,
 			type: 'website',
-			url: `https://${baseURL}`,
+			url: `${baseURL}/about`,
 			images: [
 				{
 					url: ogImage,
@@ -70,8 +70,8 @@ export default function About() {
                         name: person.name,
                         jobTitle: person.role,
                         description: about.intro.description,
-                        url: `https://${baseURL}/about`,
-                        image: `${baseURL}/images/${person.avatar}`,
+                        url: `${baseURL}/about`,
+                        image: `${baseURL}${person.avatar}`,
                         sameAs: social
                             .filter((item) => item.link && !item.link.startsWith('mailto:')) // Filter out empty links and email links
                             .map((item) => item.link),

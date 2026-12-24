@@ -33,8 +33,8 @@ export function generateMetadata({ params }: BlogParams) {
 		image,
 	} = post.metadata;
 	let ogImage = image
-		? `https://${baseURL}${image}`
-		: `https://${baseURL}/og?title=${title}`;
+		? `${baseURL}${image}`
+		: `${baseURL}/og?title=${encodeURIComponent(title)}`;
 
 		return {
 			title,
@@ -43,7 +43,7 @@ export function generateMetadata({ params }: BlogParams) {
 				title,
 				description,
 				type: 'website',
-				url: `https://${baseURL}`,
+				url: `${baseURL}/blog/${post.slug}`,
 				images: [
 					{
 						url: ogImage,
@@ -84,9 +84,9 @@ export default function Blog({ params }: BlogParams) {
 						dateModified: post.metadata.publishedAt,
 						description: post.metadata.summary,
 						image: post.metadata.image
-							? `https://${baseURL}${post.metadata.image}`
-							: `https://${baseURL}/og?title=${post.metadata.title}`,
-							url: `https://${baseURL}/blog/${post.slug}`,
+							? `${baseURL}${post.metadata.image}`
+							: `${baseURL}/og?title=${encodeURIComponent(post.metadata.title)}`,
+							url: `${baseURL}/blog/${post.slug}`,
 						author: {
 							'@type': 'Person',
 							name: person.name,
