@@ -17,7 +17,7 @@ export function generateMetadata() {
 			title,
 			description,
 			type: 'website',
-			url: `https://${baseURL}`,
+			url: `${baseURL}/blog`,
 			images: [
 				{
 					url: ogImage,
@@ -48,7 +48,7 @@ export default function Blog() {
 						'@type': 'Blog',
 						headline: blog.title,
 						description: blog.description,
-						url: `https://${baseURL}/blog`,
+						url: `${baseURL}/blog`,
 						image: `${baseURL}/og?title=${encodeURIComponent(blog.title)}`,
 						author: {
 							'@type': 'Person',

@@ -18,7 +18,7 @@ import { DM_Sans } from 'next/font/google';
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-	metadataBase: new URL('https://' + baseURL),
+	metadataBase: new URL(baseURL),
 	title: home.title,
 	description: home.description,
 	openGraph: {
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
 		siteName: `${person.firstName} | BearifiedCo`,
 		locale: 'en_US',
 		type: 'website',
-		images: "avatar.jpg",
+		images: person.avatar,
 	},
 	robots: {
 		index: true,
