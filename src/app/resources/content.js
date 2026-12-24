@@ -8,7 +8,7 @@ const person = {
     },
     role:      'Founder & CEO of BearifiedCo',
     avatar:    '/images/avatar.jpg',
-    location:  'America/New_York',
+    location:  'New York 🗽',
     languages: ['English', 'Spanish']
 }
 
