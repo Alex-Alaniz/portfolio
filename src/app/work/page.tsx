@@ -15,7 +15,7 @@ export function generateMetadata() {
 			title,
 			description,
 			type: 'website',
-			url: `https://${baseURL}`,
+			url: `${baseURL}/work`,
 			images: [
 				{
 					url: ogImage,
@@ -48,7 +48,7 @@ export default function Work() {
                         '@type': 'CollectionPage',
                         headline: work.title,
                         description: work.description,
-                        url: `https://${baseURL}/projects`,
+                        url: `${baseURL}/work`,
                         image: `${baseURL}/og?title=Design%20Projects`,
                         author: {
                             '@type': 'Person',
@@ -58,8 +58,10 @@ export default function Work() {
                             '@type': 'CreativeWork',
                             headline: project.metadata.title,
                             description: project.metadata.summary,
-                            url: `https://${baseURL}/projects/${project.slug}`,
-                            image: `${baseURL}/${project.metadata.image}`,
+                            url: `${baseURL}/work/${project.slug}`,
+                            image: project.metadata.image
+                                ? `${baseURL}${project.metadata.image}`
+                                : `${baseURL}/og?title=${encodeURIComponent(project.metadata.title)}`,
                         })),
                     }),
                 }}

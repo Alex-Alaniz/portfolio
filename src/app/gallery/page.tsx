@@ -14,7 +14,7 @@ export function generateMetadata() {
 			title,
 			description,
 			type: 'website',
-			url: `https://${baseURL}`,
+			url: `${baseURL}/gallery`,
 			images: [
 				{
 					url: ogImage,
@@ -43,7 +43,7 @@ export default function Gallery() {
 						'@type': 'ImageGallery',
 						name: gallery.title,
 						description: gallery.description,
-						url: `https://${baseURL}/gallery`,
+						url: `${baseURL}/gallery`,
 						image: gallery.images.map((image) => ({
                             '@type': 'ImageObject',
                             url: `${baseURL}${image.src}`,

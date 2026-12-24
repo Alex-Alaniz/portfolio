@@ -7,10 +7,11 @@ export const runtime = 'edge';
 export async function GET(request: Request) {
     let url = new URL(request.url)
     let title = url.searchParams.get('title') || 'Portfolio'
-    const font = fetch(
-        new URL('../../../public/fonts/Inter.ttf', import.meta.url)
-    ).then((res) => res.arrayBuffer());
-    const fontData = await font;
+    const [fontData, xGlyphData] = await Promise.all([
+        fetch(new URL('../../../public/fonts/Inter.ttf', import.meta.url)).then((res) => res.arrayBuffer()),
+        // Inter has no "𝕏", used in the site owner's name. This subset holds only that character.
+        fetch(new URL('../../../public/fonts/NotoSansMath-X.ttf', import.meta.url)).then((res) => res.arrayBuffer()),
+    ]);
 
     return new ImageResponse(
         (
@@ -48,7 +49,9 @@ export async function GET(request: Request) {
                             alignItems: 'center',
                             gap: '5rem'
                         }}>
-                        <img src={'https://' + baseURL + person.avatar}
+                        <img src={baseURL + person.avatar}
+                            width={192}
+                            height={192}
                             style={{
                                 width: '12rem',
                                 height: '12rem',
@@ -92,6 +95,11 @@ export async function GET(request: Request) {
                 {
                     name: 'Inter',
                     data: fontData,
+                    style: 'normal',
+                },
+                {
+                    name: 'Noto Sans Math',
+                    data: xGlyphData,
                     style: 'normal',
                 },
               ],

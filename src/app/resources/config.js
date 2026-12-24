@@ -1,4 +1,5 @@
-const baseURL = 'https://www.alexalaniz.com/'
+// Includes the protocol, no trailing slash: build links as `${baseURL}/path`
+const baseURL = 'https://www.alexalaniz.com'
 
 const routes = {
     '/':        true,
