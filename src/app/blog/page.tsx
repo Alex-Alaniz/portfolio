@@ -1,5 +1,6 @@
 import { Flex } from '@/once-ui/components';
 import { Mailchimp } from '@/app/components';
+import { RouteGuard } from '@/app/components/RouteGuard';
 import { SectionHeader } from '@/app/components/SectionHeader';
 import { Posts } from '@/app/blog/components/Posts';
 
@@ -35,7 +36,15 @@ export function generateMetadata() {
 	};
 }
 
-export default function Blog() {
+export default function Page() {
+    return (
+        <RouteGuard path="/blog">
+            <Blog/>
+        </RouteGuard>
+    );
+}
+
+function Blog() {
     return (
         <Flex
 			fillWidth maxWidth="m"

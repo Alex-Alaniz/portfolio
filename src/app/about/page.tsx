@@ -1,5 +1,6 @@
 import { Avatar, Button, Flex, Heading, Icon, SmartImage, Tag, Text } from '@/once-ui/components';
 import { person, about, social, baseURL } from '@/app/resources'
+import { RouteGuard } from '@/app/components/RouteGuard';
 import TableOfContents from '@/app/about/components/TableOfContents';
 import styles from '@/app/about/about.module.scss'
 
@@ -63,7 +64,15 @@ const structure = [
     },
 ]
 
-export default function About() {
+export default function Page() {
+    return (
+        <RouteGuard path="/about">
+            <About/>
+        </RouteGuard>
+    );
+}
+
+function About() {
     return (
         <Flex
             fillWidth maxWidth="m"

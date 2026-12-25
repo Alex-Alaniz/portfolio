@@ -3,6 +3,7 @@ import React from 'react';
 import { Button, Flex, Heading, Text } from '@/once-ui/components';
 import { Livestream, Mailchimp } from '@/app/components';
 import { ProjectCards } from '@/app/components/ProjectCards';
+import { RouteGuard } from '@/app/components/RouteGuard';
 import { SectionHeader } from '@/app/components/SectionHeader';
 import { SplitFlap } from '@/app/components/SplitFlap';
 import { Posts } from '@/app/blog/components/Posts';
@@ -39,7 +40,15 @@ export function generateMetadata() {
 	};
 }
 
-export default function Home() {
+export default function Page() {
+	return (
+		<RouteGuard path="/">
+			<Home/>
+		</RouteGuard>
+	);
+}
+
+function Home() {
 	return (
 		<Flex
 			maxWidth="m" fillWidth gap="xl"

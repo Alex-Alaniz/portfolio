@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 
 import { findProject, ProjectPage, projectMetadata } from '@/app/components/ProjectPage';
+import { RouteGuard } from '@/app/components/RouteGuard';
 import { getProjects } from '@/app/utils';
 
 interface ProjectParams {
@@ -29,5 +30,9 @@ export default function Page({ params }: ProjectParams) {
 		notFound();
 	}
 
-	return <ProjectPage project={project} section="experiments"/>;
+	return (
+		<RouteGuard path={project.href}>
+			<ProjectPage project={project} section="experiments"/>
+		</RouteGuard>
+	);
 }

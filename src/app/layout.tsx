@@ -6,7 +6,7 @@ import "@/app/globals.scss";
 import classNames from 'classnames';
 
 import { Flex } from '@/once-ui/components'
-import { Footer, Header, RouteGuard } from "@/app/components";
+import { Footer, Header } from "@/app/components";
 import { baseURL, home, person, style } from '@/app/resources'
 
 import { Bebas_Neue, IBM_Plex_Mono, IBM_Plex_Sans } from 'next/font/google'
@@ -97,9 +97,7 @@ export default function RootLayout({ children } : RootLayoutProps) {
 					<Flex
 						justifyContent="center"
 						fillWidth minHeight="0">
-						<RouteGuard>
-							{children}
-						</RouteGuard>
+						{children}
 					</Flex>
 				</Flex>
 				<Footer/>

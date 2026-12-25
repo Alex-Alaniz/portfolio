@@ -4,6 +4,13 @@
     width: 100%;
 }
 
+/* The server can't know the screen's width, so it always sends four columns. They stay hidden, and the footer out of
+   sight, until the script has set the right number. */
+.waiting {
+    min-height: 100vh;
+    visibility: hidden;
+}
+
 .masonryGridColumn {
     padding-left: var(--static-space-16);
     background-clip: padding-box;
