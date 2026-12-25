@@ -54,7 +54,7 @@ export const Livestream = () => {
     const videoRef = useRef<HTMLVideoElement>(null);
     const hlsRef = useRef<Hls | null>(null);
     const containerRef = useRef<HTMLDivElement>(null);
-    const pointerOver = useRef(false); // Moved or pressed over the picture, and still there
+    const pointerIdle = useRef(false); // The page moves under the pointer, by the keys or a finger
     const [streamData, setStreamData] = useState<StreamData>({ isLive: false });
     const [isLoading, setIsLoading] = useState(true);
     const [quality, setQuality] = useState<QualityLevel>('auto');
@@ -149,9 +149,8 @@ export const Livestream = () => {
     };
 
     // Handle mouse movement for controls visibility
-    const handleMouseMove = (e: React.MouseEvent) => {
-        // Scrolling with the keys moves the page under a pointer at rest. That is not using the player.
-        if (e.movementX || e.movementY) pointerOver.current = true;
+    const handleMouseMove = () => {
+        if (pointerIdle.current) return; // The page moved, not the mouse
         setShowControls(true);
         if (controlsTimeoutRef.current) {
             clearTimeout(controlsTimeoutRef.current);
@@ -263,6 +262,39 @@ export const Livestream = () => {
         });
     }, []);
 
+    // Is someone pointing at the player, or does it only lie under the pointer? Scrolling with the keys brings it under
+    // a mouse at rest, and once tapped it counts as pointed at, even after a finger has scrolled it out of sight.
+    useEffect(() => {
+        let position = '';
+
+        const handleMove = (e: PointerEvent) => {
+            // Safari also reports a move when the page scrolls. The pointer is still in the same place then.
+            const last = position;
+            position = `${e.screenX},${e.screenY}`;
+            if (last && last !== position) pointerIdle.current = false;
+        };
+        const handleWheel = () => {
+            pointerIdle.current = false;
+        };
+        const handlePress = (e: PointerEvent) => {
+            pointerIdle.current = !containerRef.current?.contains(e.target as Node);
+        };
+        const handleSwipe = () => {
+            pointerIdle.current = true;
+        };
+
+        window.addEventListener('pointermove', handleMove);
+        window.addEventListener('wheel', handleWheel, { passive: true });
+        window.addEventListener('pointerdown', handlePress);
+        window.addEventListener('pointercancel', handleSwipe);
+        return () => {
+            window.removeEventListener('pointermove', handleMove);
+            window.removeEventListener('wheel', handleWheel);
+            window.removeEventListener('pointerdown', handlePress);
+            window.removeEventListener('pointercancel', handleSwipe);
+        };
+    }, []);
+
     // Keyboard shortcuts
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
@@ -274,8 +306,12 @@ export const Livestream = () => {
             }
 
             // The keys are the page's, unless the video is showing and someone is using the player
-            const inUse = pointerOver.current || keyboardFocus || document.fullscreenElement === containerRef.current;
-            if (!videoRef.current || !inUse) return;
+            const pointedAt = containerRef.current?.matches(':hover') && !pointerIdle.current;
+            const inUse = pointedAt || keyboardFocus || document.fullscreenElement === containerRef.current;
+            if (!videoRef.current || !inUse) {
+                pointerIdle.current = true; // This key may scroll the page
+                return;
+            }
 
             // Ctrl+F and the like are the browser's, and so are the keys that work what the keyboard is on
             if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -567,11 +603,7 @@ export const Livestream = () => {
                     ref={containerRef}
                     className={styles.picture}
                     onMouseMove={handleMouseMove}
-                    onMouseDown={() => {
-                        pointerOver.current = true;
-                    }}
                     onMouseLeave={() => {
-                        pointerOver.current = false;
                         setShowControls(false);
                         setShowVolumeSlider(false);
                     }}>
