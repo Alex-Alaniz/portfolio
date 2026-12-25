@@ -1,0 +1,59 @@
+/* bearified.co's look, applied on top of the Once UI tokens.
+   The colors themselves are the custom palette in src/once-ui/tokens/scheme.scss. */
+
+/* IBM Plex and Bebas Neue have no "𝕏", used in the site owner's name. This file holds only that character. */
+@font-face {
+    font-family: 'X Math';
+    src: url('/fonts/NotoSansMath-X.ttf') format('truetype');
+    font-display: swap;
+    unicode-range: U+1D54F;
+}
+
+html[data-theme="dark"][data-brand="custom"] {
+    /* TYPE */
+    --font-family-body:    var(--font-primary), 'X Math', sans-serif;
+    --font-family-heading: var(--font-primary), 'X Math', sans-serif;
+    --font-family-label:   var(--font-code), 'X Math', monospace;
+    --font-family-code:    var(--font-code), 'X Math', monospace;
+    --font-family-flap:    var(--font-flap), 'X Math', sans-serif;
+
+    --font-size-label-l: 0.8125rem;
+    --font-size-label-m: 0.75rem;
+    --font-size-label-s: 0.6875rem;
+
+    /* COLOR */
+    --neutral-on-background-strong: var(--scheme-neutral-1200);
+    --brand-on-background-medium:   var(--scheme-brand-800);
+    --accent-on-background-medium:  var(--scheme-brand-800);
+    --success-on-background-medium: var(--scheme-brand-800);
+
+    /* White is too faint on orange, so text on orange is near-black. */
+    --brand-on-solid-strong:  var(--scheme-neutral-100);
+    --accent-on-solid-strong: var(--scheme-neutral-100);
+
+    --surface-background: #060606B8;
+    --surface-border:     var(--neutral-border-medium);
+    --backdrop-filter:    none;
+}
+
+/* Headings and labels use the regular weight, like bearified.co. */
+.font-display,
+.font-heading,
+.font-label {
+    --font-weight-10: var(--font-weight-normal);
+    --font-weight-30: var(--font-weight-normal);
+    --font-weight-40: var(--font-weight-normal);
+}
+
+.font-display {
+    letter-spacing: -0.025em;
+}
+
+.font-heading {
+    letter-spacing: -0.01em;
+}
+
+.font-label {
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}

@@ -12,6 +12,57 @@
         Insert code for your custom color palette
         generated at https://once-ui.com/customize
     */
+    /* bearified.co: near-black and gray, with orange as the only accent */
+    --scheme-neutral-100:  #020202;
+    --scheme-neutral-200:  #060606;
+    --scheme-neutral-300:  #262626;
+    --scheme-neutral-400:  #3A3A3A;
+    --scheme-neutral-500:  #666666;
+    --scheme-neutral-600:  #7A7A7A;
+    --scheme-neutral-700:  #868686;
+    --scheme-neutral-800:  #929292;
+    --scheme-neutral-900:  #B8B8B8;
+    --scheme-neutral-1000: #D4D4D4;
+    --scheme-neutral-1100: #E4E4E4;
+    --scheme-neutral-1200: #EEEEEE;
+
+    --scheme-neutral-600-10: #7A7A7A1A;
+    --scheme-neutral-600-30: #7A7A7A4D;
+    --scheme-neutral-600-50: #7A7A7A80;
+
+    --scheme-brand-100:  #0D0600;
+    --scheme-brand-200:  #261000;
+    --scheme-brand-300:  #4D2000;
+    --scheme-brand-400:  #FE6A00;
+    --scheme-brand-500:  #FF8126;
+    --scheme-brand-600:  #FE6A00;
+    --scheme-brand-700:  #FE6A00;
+    --scheme-brand-800:  #FE6A00;
+    --scheme-brand-900:  #FF8126;
+    --scheme-brand-1000: #FF9A52;
+    --scheme-brand-1100: #FFCDA8;
+    --scheme-brand-1200: #FFE8D6;
+
+    --scheme-brand-600-10: #FE6A001A;
+    --scheme-brand-600-30: #FE6A004D;
+    --scheme-brand-600-50: #FE6A0080;
+
+    --scheme-accent-100:  var(--scheme-brand-100);
+    --scheme-accent-200:  var(--scheme-brand-200);
+    --scheme-accent-300:  var(--scheme-brand-300);
+    --scheme-accent-400:  var(--scheme-brand-400);
+    --scheme-accent-500:  var(--scheme-brand-500);
+    --scheme-accent-600:  var(--scheme-brand-600);
+    --scheme-accent-700:  var(--scheme-brand-700);
+    --scheme-accent-800:  var(--scheme-brand-800);
+    --scheme-accent-900:  var(--scheme-brand-900);
+    --scheme-accent-1000: var(--scheme-brand-1000);
+    --scheme-accent-1100: var(--scheme-brand-1100);
+    --scheme-accent-1200: var(--scheme-brand-1200);
+
+    --scheme-accent-600-10: var(--scheme-brand-600-10);
+    --scheme-accent-600-30: var(--scheme-brand-600-30);
+    --scheme-accent-600-50: var(--scheme-brand-600-50);
 
     /* BASE */
     /* sand */

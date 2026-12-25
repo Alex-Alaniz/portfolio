@@ -1,19 +1,15 @@
 import "@/once-ui/styles/index.scss";
 import "@/once-ui/tokens/index.scss";
+import "@/app/theme.scss";
 import "@/app/globals.scss";
 
 import classNames from 'classnames';
 
-import { Flex, Background } from '@/once-ui/components'
+import { Flex } from '@/once-ui/components'
 import { Footer, Header, RouteGuard } from "@/app/components";
-import { baseURL, effects, home, person, style } from '@/app/resources'
+import { baseURL, home, person, style } from '@/app/resources'
 
-// DISTINCTIVE FONTS - No generic Inter/Roboto
-// Syne: Geometric, bold, futuristic display font
-// JetBrains Mono: Technical, code-focused monospace
-import { Syne } from 'next/font/google'
-import { JetBrains_Mono } from 'next/font/google';
-import { DM_Sans } from 'next/font/google';
+import { Bebas_Neue, IBM_Plex_Mono, IBM_Plex_Sans } from 'next/font/google'
 
 import { Metadata } from "next";
 
@@ -43,34 +39,28 @@ export const metadata: Metadata = {
 	},
 }
 
-// Primary: Syne - Bold, geometric, futuristic headlines
-const primary = Syne({
+// The same fonts as bearified.co. src/app/theme.scss says which one is used where.
+const primary = IBM_Plex_Sans({
 	variable: '--font-primary',
 	subsets: ['latin'],
 	display: 'swap',
-	weight: ['400', '500', '600', '700', '800'],
+	weight: ['400', '500', '600', '700'],
 })
 
-// Secondary: DM Sans - Clean, modern body text
-const secondary = DM_Sans({
-	variable: '--font-secondary',
-	subsets: ['latin'],
-	display: 'swap',
-	weight: ['400', '500', '700'],
-})
-
-type FontConfig = {
-    variable: string;
-};
-
-const tertiary: FontConfig | undefined = undefined;
-
-// Code: JetBrains Mono - The developer's choice
-const code = JetBrains_Mono({
+const code = IBM_Plex_Mono({
 	variable: '--font-code',
 	subsets: ['latin'],
 	display: 'swap',
-});
+	weight: ['400', '500'],
+})
+
+// Only for the flip-board on the homepage
+const flap = Bebas_Neue({
+	variable: '--font-flap',
+	subsets: ['latin'],
+	display: 'swap',
+	weight: '400',
+})
 
 interface RootLayoutProps {
 	children: React.ReactNode;
@@ -89,17 +79,12 @@ export default function RootLayout({ children } : RootLayoutProps) {
 			data-transition={style.transition}
 			className={classNames(
 				primary.variable,
-				secondary.variable,
-				tertiary ? tertiary.variable : '',
-				code.variable)}>
+				code.variable,
+				flap.variable)}>
 			<Flex style={{minHeight: '100vh'}}
 				as="body"
 				fillWidth margin="0" padding="0"
 				direction="column">
-				<Background
-					gradient={effects.gradient}
-					dots={effects.dots}
-					lines={effects.lines}/>
 				<Flex
 					fillWidth
 					minHeight="16">
