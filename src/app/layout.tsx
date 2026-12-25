@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 	description: home.description,
 	openGraph: {
 		title: `${person.firstName} | BearifiedCo`,
-		description: 'Founder of BearifiedCo - Building the future of tokenized software development on Solana.',
+		description: home.description,
 		url: baseURL,
 		siteName: `${person.firstName} | BearifiedCo`,
 		locale: 'en_US',

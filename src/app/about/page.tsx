@@ -32,6 +32,14 @@ export function generateMetadata() {
 	};
 }
 
+// Entries in content.js can have pictures. None do right now, so TypeScript can't tell their shape by itself.
+interface Picture {
+    src: string;
+    alt: string;
+    width: number;
+    height: number;
+}
+
 const structure = [
     { 
         title: about.intro.title,
@@ -69,7 +77,7 @@ export default function About() {
                         '@type': 'Person',
                         name: person.name,
                         jobTitle: person.role,
-                        description: about.intro.description,
+                        description: about.description,
                         url: `${baseURL}/about`,
                         image: `${baseURL}${person.avatar}`,
                         sameAs: social
@@ -236,7 +244,7 @@ export default function About() {
                                             <Flex
                                                 fillWidth paddingTop="m" paddingLeft="40"
                                                 wrap>
-                                                {experience.images.map((image, index) => (
+                                                {(experience.images as Picture[]).map((image, index) => (
                                                     <Flex
                                                         key={index}
                                                         border="neutral-medium"
@@ -322,7 +330,7 @@ export default function About() {
                                             <Flex
                                                 fillWidth paddingTop="m" gap="12"
                                                 wrap>
-                                                {skill.images.map((image, index) => (
+                                                {(skill.images as Picture[]).map((image, index) => (
                                                     <Flex
                                                         key={index}
                                                         border="neutral-medium"
