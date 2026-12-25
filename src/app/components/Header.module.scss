@@ -1,6 +1,16 @@
 .position {
     position: sticky;
     top: 0;
+
+    /* Fade the page out up here, or its text shows through behind the location and the clock. */
+    &::before {
+        content: '';
+        position: absolute;
+        inset: 0 0 -1rem;
+        z-index: -1;
+        background: linear-gradient(var(--neutral-background-weak) 75%, transparent);
+        pointer-events: none;
+    }
 }
 
 .side {
@@ -34,6 +44,10 @@
         top: auto;
         position: fixed;
         bottom: var(--static-space-24);
+
+        &::before {
+            display: none;
+        }
     }
 
     .item {
