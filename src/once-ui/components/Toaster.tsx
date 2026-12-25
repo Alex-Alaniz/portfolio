@@ -19,6 +19,11 @@ interface ToasterProps {
 const Toaster: React.FC<ToasterProps> = ({
     toasts,
     removeToast }) => {
+    // On the server there is no document to draw into, but there are no toasts yet either.
+    if (toasts.length === 0) {
+        return null;
+    }
+
     return createPortal(
         <Flex
             zIndex={11}
