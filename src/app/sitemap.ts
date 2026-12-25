@@ -14,7 +14,7 @@ export default async function sitemap() {
             lastModified: project.metadata.publishedAt,
         }))
 
-    let routes = ['', '/blog', '/work', '/experiments'].map((route) => ({
+    let routes = ['', '/about', '/work', '/experiments', '/blog', '/gallery'].map((route) => ({
         url: `${baseURL}${route}`,
         lastModified: new Date().toISOString().split('T')[0],
     }))

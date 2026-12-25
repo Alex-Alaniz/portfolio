@@ -14,7 +14,7 @@ import styles from '@/app/page.module.scss';
 export function generateMetadata() {
 	const title = home.title;
 	const description = home.description;
-	const ogImage = `https://raw.githubusercontent.com/Alex-Alaniz/portfolio/refs/heads/main/public/images/avatar.jpg`;
+	const ogImage = `${baseURL}${person.avatar}`;
 
 	return {
 		title,
