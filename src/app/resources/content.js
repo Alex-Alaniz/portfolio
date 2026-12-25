@@ -226,8 +226,14 @@ const blog = {
 
 const work = {
     label: 'Work',
-    title: 'Products & Ventures',
-    description: `5 live products built by a 39-agent AI organization`
+    title: 'Current work',
+    description: `What I'm working on right now: Storefront, a window sign that keeps a shop's hours live, and Puestario, AI agents set up for your business.`
+}
+
+const experiments = {
+    label: 'Experiments',
+    title: 'Experiments',
+    description: `Projects I've built and tried along the way.`
 }
 
 const gallery = {
@@ -252,4 +258,4 @@ const gallery = {
     ]
 }
 
-export { person, social, newsletter, home, about, blog, work, gallery };
+export { person, social, newsletter, home, about, blog, work, experiments, gallery };

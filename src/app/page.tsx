@@ -1,7 +1,7 @@
 import React from 'react';
 
 import { Heading, Flex, Text, Button, Avatar, RevealFx } from '@/once-ui/components';
-import { Projects } from '@/app/work/components/Projects';
+import { ProjectCards } from '@/app/components/ProjectCards';
 
 import { about, baseURL, home, newsletter, person, routes } from '@/app/resources'
 import { Mailchimp, Livestream } from '@/app/components';
@@ -127,7 +127,7 @@ export default function Home() {
 
 			{/* Featured Project */}
 			<RevealFx translateY="20" delay={0.8}>
-				<Projects range={[1,1]}/>
+				<ProjectCards section="work"/>
 			</RevealFx>
 
 			{/* Blog Posts */}
@@ -138,7 +138,7 @@ export default function Home() {
 			)}
 
 			{/* More Projects */}
-			<Projects range={[2]}/>
+			<ProjectCards section="experiments"/>
 
 			{/* Newsletter */}
 			{ newsletter.display &&

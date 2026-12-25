@@ -1,4 +1,4 @@
-import { getPosts } from '@/app/utils'
+import { getPosts, getProjects } from '@/app/utils'
 import { baseURL } from '@/app/resources'
 
 export default async function sitemap() {
@@ -7,15 +7,17 @@ export default async function sitemap() {
         lastModified: post.metadata.publishedAt,
     }))
 
-    let works = getPosts(['src', 'app', 'work', 'projects']).map((post) => ({
-        url: `${baseURL}/work/${post.slug}`,
-        lastModified: post.metadata.publishedAt,
-    }))
+    let projects = [...getProjects('work'), ...getProjects('experiments')]
+        .filter((project) => project.hasPage)
+        .map((project) => ({
+            url: `${baseURL}${project.href}`,
+            lastModified: project.metadata.publishedAt,
+        }))
 
-    let routes = ['', '/blog', '/work'].map((route) => ({
+    let routes = ['', '/blog', '/work', '/experiments'].map((route) => ({
         url: `${baseURL}${route}`,
         lastModified: new Date().toISOString().split('T')[0],
     }))
 
-    return [...routes, ...blogs, ...works]
+    return [...routes, ...blogs, ...projects]
 }

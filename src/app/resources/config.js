@@ -2,11 +2,12 @@
 const baseURL = 'https://www.alexalaniz.com'
 
 const routes = {
-    '/':        true,
-    '/about':   true,
-    '/work':    true,
-    '/blog':    true,
-    '/gallery': true,
+    '/':            true,
+    '/about':       true,
+    '/work':        true,
+    '/experiments': true,
+    '/blog':        true,
+    '/gallery':     true,
 }
 
 // No protected routes needed
