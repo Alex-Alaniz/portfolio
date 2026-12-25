@@ -9,7 +9,7 @@ import { baseURL, mailchimp } from '@/app/resources'
 export function generateMetadata() {
 	const title = blog.title;
 	const description = blog.description;
-	const ogImage = `https://raw.githubusercontent.com/devAlexDotEth/portfolio/refs/heads/main/public/images/avatar.jpg`;
+	const ogImage = `${baseURL}${person.avatar}`;
 
 	return {
 		title,

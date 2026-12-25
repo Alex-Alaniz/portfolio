@@ -5,7 +5,7 @@ import { baseURL, gallery, person } from "../resources";
 export function generateMetadata() {
 	const title = gallery.title;
 	const description = gallery.description;
-	const ogImage = `https://raw.githubusercontent.com/devAlexDotEth/portfolio/refs/heads/main/public/images/avatar.jpg`;
+	const ogImage = `${baseURL}${person.avatar}`;
 
 	return {
 		title,

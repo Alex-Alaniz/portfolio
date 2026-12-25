@@ -6,7 +6,7 @@ import styles from '@/app/about/about.module.scss'
 export function generateMetadata() {
 	const title = about.title;
 	const description = about.description;
-	const ogImage = `https://raw.githubusercontent.com/devAlexDotEth/portfolio/refs/heads/main/public/images/avatar.jpg`;
+	const ogImage = `${baseURL}${person.avatar}`;
 
 	return {
 		title,
