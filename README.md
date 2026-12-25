@@ -19,10 +19,12 @@ npm run build
 
 ## **Structure**
 
-- **Config:** `src/app/resources/config.js` - Site settings, theming, routes
+- **Config:** `src/app/resources/config.js` - Site settings, routes
+- **Theme:** `src/once-ui/tokens/scheme.scss` - Colors, matched to bearified.co; `src/app/theme.scss` - Fonts
 - **Content:** `src/app/resources/content.js` - Personal info, ventures, skills
 - **Blog:** `src/app/blog/posts/*.mdx` - Blog posts
-- **Projects:** `src/app/work/projects/*.mdx` - Project showcases
+- **Current work:** `src/app/work/projects/*.mdx` - What's being built right now
+- **Experiments:** `src/app/experiments/projects/*.mdx` - All other projects
 
 ## **$BEARCO Token**
 
