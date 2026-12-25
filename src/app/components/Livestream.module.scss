@@ -248,19 +248,16 @@
     padding: 2.5rem 1rem 0.75rem;
     background: linear-gradient(to top, rgba(2, 2, 2, 0.9), rgba(2, 2, 2, 0.6), transparent);
     opacity: 0;
-    transform: translateY(100%);
-    transition: opacity 0.3s, transform 0.3s;
 
-    /* Also show them to people who use the keyboard */
-    &:focus-within {
-        opacity: 1;
-        transform: none;
-    }
+    /* Hidden, they must not catch taps on the video. But they stay in place, as the browser scrolls to the one that the
+       keyboard reaches. */
+    clip-path: inset(100% 0 0);
+    transition: opacity 0.3s, clip-path 0.3s;
 }
 
 .controlsVisible {
     opacity: 1;
-    transform: none;
+    clip-path: inset(0);
 }
 
 .control,
@@ -320,9 +317,10 @@
     overflow: hidden;
     transition: width 0.2s, margin-left 0.2s;
 
-    &:focus-within {
+    &:has(:focus-visible) {
         width: 5rem;
         margin-left: 0.5rem;
+        overflow: visible;
     }
 }
 
