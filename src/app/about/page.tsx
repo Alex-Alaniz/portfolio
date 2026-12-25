@@ -1,10 +1,14 @@
 import { Avatar, Button, Flex, Heading, Icon, SmartImage, Tag, Text } from '@/once-ui/components';
 import { person, about, social, baseURL } from '@/app/resources'
-import { RouteGuard } from '@/app/components/RouteGuard';
+import { isOpen, RouteGuard } from '@/app/components/RouteGuard';
 import TableOfContents from '@/app/about/components/TableOfContents';
 import styles from '@/app/about/about.module.scss'
 
 export function generateMetadata() {
+	if (!isOpen('/about')) {
+		return {}; // The site's own title and summary
+	}
+
 	const title = about.title;
 	const description = about.description;
 	const ogImage = `${baseURL}${person.avatar}`;

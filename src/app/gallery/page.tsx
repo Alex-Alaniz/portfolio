@@ -1,9 +1,13 @@
 import { Flex } from "@/once-ui/components";
 import MasonryGrid from "./components/MasonryGrid";
-import { RouteGuard } from "@/app/components/RouteGuard";
+import { isOpen, RouteGuard } from "@/app/components/RouteGuard";
 import { baseURL, gallery, person } from "../resources";
 
 export function generateMetadata() {
+	if (!isOpen('/gallery')) {
+		return {}; // The site's own title and summary
+	}
+
 	const title = gallery.title;
 	const description = gallery.description;
 	const ogImage = `${baseURL}${person.avatar}`;

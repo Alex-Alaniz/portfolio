@@ -1,6 +1,6 @@
 import { Flex } from '@/once-ui/components';
 import { Mailchimp } from '@/app/components';
-import { RouteGuard } from '@/app/components/RouteGuard';
+import { isOpen, RouteGuard } from '@/app/components/RouteGuard';
 import { SectionHeader } from '@/app/components/SectionHeader';
 import { Posts } from '@/app/blog/components/Posts';
 
@@ -8,6 +8,10 @@ import { blog, newsletter, person } from '@/app/resources'
 import { baseURL, mailchimp } from '@/app/resources'
 
 export function generateMetadata() {
+	if (!isOpen('/blog')) {
+		return {}; // The site's own title and summary
+	}
+
 	const title = blog.title;
 	const description = blog.description;
 	const ogImage = `${baseURL}${person.avatar}`;

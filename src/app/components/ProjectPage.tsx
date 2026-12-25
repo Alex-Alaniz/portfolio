@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 
 import { AvatarGroup, Button, Flex, Tag, Text } from '@/once-ui/components';
 import { CustomMDX } from '@/app/components/mdx';
+import { isOpen } from '@/app/components/RouteGuard';
 import { SectionHeader } from '@/app/components/SectionHeader';
 import { baseURL, experiments, person, work } from '@/app/resources';
 import { formatDate, getProjects, Project, Section } from '@/app/utils';
@@ -15,7 +16,7 @@ export function findProject(section: Section, slug: string): Project | undefined
 export function projectMetadata(section: Section, slug: string): Metadata {
 	const project = findProject(section, slug);
 
-	if (!project) {
+	if (!project || !isOpen(project.href)) {
 		return {};
 	}
 

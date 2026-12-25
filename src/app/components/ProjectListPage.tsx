@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 
 import { Flex } from '@/once-ui/components';
 import { ProjectCards } from '@/app/components/ProjectCards';
+import { isOpen } from '@/app/components/RouteGuard';
 import { SectionHeader } from '@/app/components/SectionHeader';
 import { baseURL, experiments, person, work } from '@/app/resources';
 import { getProjects, Section } from '@/app/utils';
@@ -10,6 +11,10 @@ import { getProjects, Section } from '@/app/utils';
 const sections = { work, experiments };
 
 export function projectListMetadata(section: Section): Metadata {
+	if (!isOpen(`/${section}`)) {
+		return {}; // The site's own title and summary
+	}
+
 	const { title, description } = sections[section];
 	const ogImage = `${baseURL}${person.avatar}`;
 

@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation'
 import { CustomMDX } from '@/app/components/mdx'
-import { RouteGuard } from '@/app/components/RouteGuard'
+import { isOpen, RouteGuard } from '@/app/components/RouteGuard'
 import { formatDate, getPosts } from '@/app/utils'
 import { Avatar, Button, Flex, Heading, Text } from '@/once-ui/components'
 
@@ -26,7 +26,7 @@ export async function generateStaticParams() {
 export function generateMetadata({ params }: BlogParams) {
 	let post = getPosts(['src', 'app', 'blog', 'posts']).find((post) => post.slug === params.slug)
 
-	if (!post) {
+	if (!post || !isOpen(`/blog/${post.slug}`)) {
 		return
 	}
 

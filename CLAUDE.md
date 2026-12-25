@@ -41,7 +41,7 @@ To move a project from Work to Experiments, move its file and add it to `movedPr
 - **ProjectCards** (`src/app/components/ProjectCards.tsx`) and **Posts** (`src/app/blog/components/Posts.tsx`) - project and blog cards
 - **SectionHeader** (`src/app/components/SectionHeader.tsx`) - label, title and note above a section
 - **ProjectListPage** / **ProjectPage** (`src/app/components/`) - shared by the Work and Experiments pages
-- **RouteGuard** (`src/app/components/RouteGuard.tsx`) - every page wraps its content in it, so that `routes` (a page set to `false` is a 404) and `protectedRoutes` (a page that asks for a password) in config.js apply to it. It has to stay in the pages: in the layout it could only cover a page up, not keep it from being sent
+- **RouteGuard** (`src/app/components/RouteGuard.tsx`) - every page wraps its content in it, so that `routes` (a page set to `false` is a 404) and `protectedRoutes` (a page that asks for a password) in config.js apply to it. It has to stay in the pages: in the layout it could only cover a page up, not keep it from being sent. `generateMetadata` asks its `isOpen` first, because a title and a summary are content too. It can't hide the texts in content.js, such as About's: the menu's script brings that file along on every page
 - **Livestream** (`src/app/components/Livestream.tsx`) - pump.fun 24/7 stream embed with token info
 
 ### Theming

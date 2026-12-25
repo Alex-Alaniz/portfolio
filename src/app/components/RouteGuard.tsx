@@ -7,6 +7,22 @@ import { protectedRoutes, routes } from '@/app/resources';
 const enabled = routes as Record<string, boolean | undefined>;
 const locked = protectedRoutes as Record<string, boolean | undefined>;
 
+function isEnabled(path: string) {
+    const section = `/${path.split('/')[1]}`; // "/blog" for "/blog/a-post"
+
+    return enabled[path] ?? enabled[section] ?? true;
+}
+
+/**
+ * Whether this visitor may see the page at this address: it is switched on, and not waiting for its password.
+ *
+ * A page's title and summary say what is on it, so generateMetadata asks this too.
+ */
+export function isOpen(path: string) {
+    // Reading a cookie makes a page render on every visit, so only locked pages do it.
+    return isEnabled(path) && (!locked[path] || cookies().get('authToken')?.value === 'authenticated');
+}
+
 interface RouteGuardProps {
     path: string; // The page's own address
     children: React.ReactNode;
@@ -18,16 +34,9 @@ interface RouteGuardProps {
  * It has to be in the page. A layout can hide a page, but Next.js still sends the page's content.
  */
 export function RouteGuard({ path, children }: RouteGuardProps) {
-    const section = `/${path.split('/')[1]}`; // "/blog" for "/blog/a-post"
-
-    if (!(enabled[path] ?? enabled[section] ?? true)) {
+    if (!isEnabled(path)) {
         notFound();
     }
 
-    // Reading a cookie makes a page render on every visit, so only locked pages do it.
-    if (locked[path] && cookies().get('authToken')?.value !== 'authenticated') {
-        return <PasswordForm/>;
-    }
-
-    return <>{children}</>;
+    return isOpen(path) ? <>{children}</> : <PasswordForm/>;
 }
