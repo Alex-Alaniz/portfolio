@@ -54,6 +54,7 @@ export const Livestream = () => {
     const videoRef = useRef<HTMLVideoElement>(null);
     const hlsRef = useRef<Hls | null>(null);
     const containerRef = useRef<HTMLDivElement>(null);
+    const pointerOver = useRef(false); // Moved or pressed over the picture, and still there
     const [streamData, setStreamData] = useState<StreamData>({ isLive: false });
     const [isLoading, setIsLoading] = useState(true);
     const [quality, setQuality] = useState<QualityLevel>('auto');
@@ -148,7 +149,9 @@ export const Livestream = () => {
     };
 
     // Handle mouse movement for controls visibility
-    const handleMouseMove = () => {
+    const handleMouseMove = (e: React.MouseEvent) => {
+        // Scrolling with the keys moves the page under a pointer at rest. That is not using the player.
+        if (e.movementX || e.movementY) pointerOver.current = true;
         setShowControls(true);
         if (controlsTimeoutRef.current) {
             clearTimeout(controlsTimeoutRef.current);
@@ -263,13 +266,21 @@ export const Livestream = () => {
     // Keyboard shortcuts
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
+            const onSlider = e.target instanceof HTMLInputElement && e.target.type === 'range';
+
             // Only handle if not typing in an input
-            if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) {
+            if (!onSlider && (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)) {
                 return;
             }
 
-            // Check if video player is in viewport or fullscreen
-            if (!containerRef.current) return;
+            // The keys are the page's, unless the video is showing and someone is using the player
+            const inUse = pointerOver.current || keyboardFocus || document.fullscreenElement === containerRef.current;
+            if (!videoRef.current || !inUse) return;
+
+            // Ctrl+F and the like are the browser's, and so are the keys that work what the keyboard is on
+            if (e.ctrlKey || e.metaKey || e.altKey) return;
+            if (e.key === ' ' && e.target instanceof Element && e.target.closest('a, button')) return;
+            if (onSlider && e.key.startsWith('Arrow')) return;
 
             switch (e.key.toLowerCase()) {
                 case ' ':
@@ -342,7 +353,7 @@ export const Livestream = () => {
 
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [isMuted]);
+    }, [isMuted, volume, keyboardFocus]);
 
     // Initialize HLS player when stream is live
     useEffect(() => {
@@ -552,7 +563,11 @@ export const Livestream = () => {
                     ref={containerRef}
                     className={styles.picture}
                     onMouseMove={handleMouseMove}
+                    onMouseDown={() => {
+                        pointerOver.current = true;
+                    }}
                     onMouseLeave={() => {
+                        pointerOver.current = false;
                         setShowControls(false);
                         setShowVolumeSlider(false);
                     }}>
