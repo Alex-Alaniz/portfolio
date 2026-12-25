@@ -279,8 +279,12 @@ export const Livestream = () => {
 
             // Ctrl+F and the like are the browser's, and so are the keys that work what the keyboard is on
             if (e.ctrlKey || e.metaKey || e.altKey) return;
-            if (e.key === ' ' && e.target instanceof Element && e.target.closest('a, button')) return;
             if (onSlider && e.key.startsWith('Arrow')) return;
+            if (e.key === ' ' && e.target instanceof Element && e.target.closest('a, button')) {
+                // A click on one of the player's own controls leaves the focus there. Space still plays and pauses then.
+                const clicked = containerRef.current?.contains(e.target) && !keyboardFocus;
+                if (!clicked) return;
+            }
 
             switch (e.key.toLowerCase()) {
                 case ' ':
