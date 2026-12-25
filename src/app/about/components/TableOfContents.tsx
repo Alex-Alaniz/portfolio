@@ -24,10 +24,11 @@ const TableOfContents: React.FC<TableOfContentsProps> = ({ structure, about }) =
         if (element) {
             const elementPosition = element.getBoundingClientRect().top;
             const offsetPosition = elementPosition + window.scrollY - offset;
+            const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
             window.scrollTo({
                 top: offsetPosition,
-                behavior: 'smooth',
+                behavior: reducedMotion ? 'auto' : 'smooth',
             });
         }
     };

@@ -1,4 +1,4 @@
-/* The list of sections beside the photo. Narrower windows have no room for it. */
+/* The list of sections beside the photo. Narrower windows have no room for it, and shorter ones only for the section names. */
 nav.contents {
     position: fixed;
     top: 50%;
@@ -61,7 +61,7 @@ a.call {
     }
 }
 
-@media (min-width: 1366px) {
+@media (min-width: 1366px) and (min-height: 700px) {
     .contents .items {
         display: flex;
     }
