@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Flex, Text } from '@/once-ui/components';
+import { Flex } from '@/once-ui/components';
 import styles from '@/app/about/about.module.scss';
 
 interface TableOfContentsProps {
@@ -36,53 +36,31 @@ const TableOfContents: React.FC<TableOfContentsProps> = ({ structure, about }) =
 
     return (
         <Flex
-            style={{
-                left: '0',
-                top: '50%',
-                transform: 'translateY(-50%)',
-                whiteSpace: 'nowrap'
-            }}
-            position="fixed"
-            paddingLeft="24" gap="32"
-            direction="column" hide="s">
+            as="nav" aria-label="On this page"
+            direction="column" gap="24"
+            className={styles.contents}>
             {structure
                 .filter(section => section.display)
-                .map((section, sectionIndex) => (
-                <Flex key={sectionIndex} gap="12" direction="column">
-                    <Flex
-                        style={{ cursor: 'pointer' }}
-                        className={styles.hover}
-                        gap="8"
-                        alignItems="center"
+                .map((section) => (
+                <Flex key={section.title} direction="column" gap="12">
+                    <button
+                        type="button"
+                        className={styles.entry}
                         onClick={() => scrollTo(section.title, 80)}>
-                        <Flex
-                            height="1" width="16"
-                            background="neutral-strong">
-                        </Flex>
-                        <Text>
-                            {section.title}
-                        </Text>
-                    </Flex>
-                    {about.tableOfContent.subItems && (
-                        <>
-                            {section.items.map((item, itemIndex) => (
-                                <Flex
-                                    key={itemIndex}
-                                    style={{ cursor: 'pointer' }}
-                                    className={styles.hover}
-                                    gap="12" paddingLeft="24"
-                                    alignItems="center"
+                        {section.title}
+                    </button>
+                    {about.tableOfContent.subItems && section.items.length > 0 && (
+                        <Flex direction="column" gap="12" className={styles.items}>
+                            {section.items.map((item) => (
+                                <button
+                                    type="button"
+                                    key={item}
+                                    className={styles.entry}
                                     onClick={() => scrollTo(item, 80)}>
-                                    <Flex
-                                        height="1" width="8"
-                                        background="neutral-strong">
-                                    </Flex>
-                                    <Text>
-                                        {item}
-                                    </Text>
-                                </Flex>
+                                    {item}
+                                </button>
                             ))}
-                        </>
+                        </Flex>
                     )}
                 </Flex>
             ))}

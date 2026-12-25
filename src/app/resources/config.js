@@ -49,12 +49,7 @@ const bearco = {
 }
 
 const mailchimp = {
-    action: 'https://xyz.us9.list-manage.com/subscribe/post?u=1153ae1b6c4e7092b24e80a33&amp;id=a06b65d8a7&amp;f_id=00b73ee1f0',
-    effects: {
-        gradient: true,
-        dots:     false,
-        lines:    true,
-    }
+    action: 'https://xyz.us9.list-manage.com/subscribe/post?u=1153ae1b6c4e7092b24e80a33&amp;id=a06b65d8a7&amp;f_id=00b73ee1f0'
 }
 
 export { routes, protectedRoutes, style, display, mailchimp, baseURL, bearco };

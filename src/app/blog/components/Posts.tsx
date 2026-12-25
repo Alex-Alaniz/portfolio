@@ -1,5 +1,8 @@
-import { formatDate, getPosts } from '@/app/utils';
-import { Flex, Grid, Heading, SmartLink, Text } from '@/once-ui/components';
+import Link from 'next/link';
+
+import { getPosts } from '@/app/utils';
+import { Flex, Grid, Heading, Text } from '@/once-ui/components';
+
 import styles from '@/app/blog/components/Posts.module.scss';
 
 interface PostsProps {
@@ -24,41 +27,37 @@ export function Posts({
           )
         : sortedBlogs;
 
+    const firstNumber = range ? range[0] : 1;
+
     return (
         <>
             { displayedBlogs.length > 0 && (
                 <Grid
-                    columns={`repeat(${columns}, 1fr)`} mobileColumns="1col"
-                    fillWidth marginBottom="40" gap="m" paddingX="l">
-                    {displayedBlogs.map((post) => (
-                        <SmartLink
-                            style={{
-                                textDecoration: 'none',
-                                margin: '0',
-                                height: 'fit-content',
-                            }}
-                            className={styles.hover}
-                            key={post.slug}
-                            href={`/blog/${post.slug}`}>
+                    columns={`repeat(${columns}, 1fr)`} tabletColumns={columns === '1' ? '1col' : '2col'} mobileColumns="1col"
+                    fillWidth gap="24">
+                    {displayedBlogs.map((post, index) => (
+                        <article key={post.slug} className={styles.card}>
                             <Flex
-                                position="relative"
-                                paddingX="16" paddingY="12" gap="8"
-                                direction="column" justifyContent="center">
-                                <Flex
-                                    position="absolute"
-                                    className={styles.indicator}
-                                    width="20" height="2"
-                                    background="neutral-strong"/>
-                                <Heading as="h2" wrap="balance">
-                                    {post.metadata.title}
-                                </Heading>
-                                <Text
-                                    variant="body-default-s"
-                                    onBackground="neutral-weak">
-                                    {formatDate(post.metadata.publishedAt, false)}
+                                justifyContent="space-between" alignItems="baseline"
+                                marginBottom="32"
+                                className={styles.meta}>
+                                <Text>
+                                    No. {String(firstNumber + index).padStart(2, '0')}
                                 </Text>
+                                <time dateTime={post.metadata.publishedAt}>
+                                    {post.metadata.publishedAt.replace(/-/g, '.')}
+                                </time>
                             </Flex>
-                        </SmartLink>
+                            <Heading as="h3" className={styles.title}>
+                                <Link href={`/blog/${post.slug}`} className={styles.link}>
+                                    {post.metadata.title}
+                                </Link>
+                            </Heading>
+                            <div className={styles.divider}/>
+                            <Text as="p" className={styles.summary}>
+                                {post.metadata.summary}
+                            </Text>
+                        </article>
                     ))}
                 </Grid>
             )}

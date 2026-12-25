@@ -104,7 +104,11 @@
 
 .link {
     color: inherit;
-    text-decoration: none;
+
+    /* The title turns orange instead. */
+    &:hover {
+        text-decoration: none;
+    }
 
     /* Stretch the link over the whole card, so clicking anywhere opens it. */
     &::after {

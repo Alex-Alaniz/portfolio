@@ -1,5 +1,6 @@
-import { Flex, Heading } from '@/once-ui/components';
+import { Flex } from '@/once-ui/components';
 import { Mailchimp } from '@/app/components';
+import { SectionHeader } from '@/app/components/SectionHeader';
 import { Posts } from '@/app/blog/components/Posts';
 
 import { blog, newsletter, person } from '@/app/resources'
@@ -37,8 +38,8 @@ export function generateMetadata() {
 export default function Blog() {
     return (
         <Flex
-			fillWidth maxWidth="s"
-			direction="column">
+			fillWidth maxWidth="m"
+			direction="column" gap="xl">
             <script
 				type="application/ld+json"
 				suppressHydrationWarning
@@ -61,15 +62,11 @@ export default function Blog() {
 					}),
 				}}
 			/>
-            <Heading
-                marginBottom="l"
-                variant="display-strong-s">
-                {blog.title}
-            </Heading>
 			<Flex
-				fillWidth flex={1}>
-				<Posts range={[1,3]}/>
-				<Posts range={[4]} columns="2"/>
+				fillWidth
+				direction="column" gap="l">
+				<SectionHeader as="h1" label={blog.kicker} title={blog.title} note={blog.note}/>
+				<Posts columns="3"/>
 			</Flex>
             {newsletter.display && (
                 <Mailchimp/>

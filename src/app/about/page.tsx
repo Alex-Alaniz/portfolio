@@ -1,4 +1,4 @@
-import { Avatar, Button, Flex, Heading, Icon, IconButton, SmartImage, Tag, Text } from '@/once-ui/components';
+import { Avatar, Button, Flex, Heading, Icon, SmartImage, Tag, Text } from '@/once-ui/components';
 import { person, about, social, baseURL } from '@/app/resources'
 import TableOfContents from '@/app/about/components/TableOfContents';
 import styles from '@/app/about/about.module.scss'
@@ -83,15 +83,9 @@ export default function About() {
                 }}
             />
             { about.tableOfContent.display && (
-                <Flex
-                    style={{ left: '0', top: '50%', transform: 'translateY(-50%)' }}
-                    position="fixed"
-                    paddingLeft="24" gap="32"
-                    direction="column" hide="s">
-                    <TableOfContents
-                        structure={structure}
-                        about={about} />
-                </Flex>
+                <TableOfContents
+                    structure={structure}
+                    about={about} />
             )}
             <Flex
                 fillWidth
@@ -137,28 +131,15 @@ export default function About() {
                         {about.calendar.display && (
                             <Flex
                                 className={styles.blockAlign}
-                                style={{
-                                    backdropFilter: 'blur(var(--static-space-1))',
-                                    border: '1px solid var(--brand-alpha-medium)',
-                                    width: 'fit-content'
-                                }}
-                                alpha="brand-weak" radius="full"
-                                fillWidth padding="4" gap="8" marginBottom="m"
-                                alignItems="center">
-                                <Flex paddingLeft="12">
-                                    <Icon
-                                        name="calendar"
-                                        onBackground="brand-weak"/>
-                                </Flex>
-                                <Flex
-                                    paddingX="8">
-                                    Schedule a call
-                                </Flex>
-                                <IconButton
+                                marginBottom="m">
+                                <Button
                                     href={about.calendar.link}
-                                    data-border="rounded"
                                     variant="tertiary"
-                                    icon="chevronRight"/>
+                                    prefixIcon="calendar"
+                                    suffixIcon="chevronRight"
+                                    className={styles.call}>
+                                    Schedule a call
+                                </Button>
                             </Flex>
                         )}
                         <Heading
@@ -328,6 +309,7 @@ export default function About() {
                                         fillWidth gap="4"
                                         direction="column">
                                         <Text
+                                            id={skill.title}
                                             variant="heading-strong-l">
                                             {skill.title}
                                         </Text>

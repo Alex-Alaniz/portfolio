@@ -1,6 +1,8 @@
 import { Flex, IconButton, SmartLink, Text } from "@/once-ui/components"
 import { person, social } from '@/app/resources'
 
+import styles from '@/app/components/Footer.module.scss';
+
 export const Footer = () => {
     const currentYear = new Date().getFullYear();
 
@@ -8,24 +10,18 @@ export const Footer = () => {
         <Flex
             as="footer"
             position="relative"
-            fillWidth padding="8"
-            justifyContent="center">
+            fillWidth paddingX="l"
+            justifyContent="center"
+            className={styles.footer}>
             <Flex
-                fillWidth maxWidth="m" paddingY="8" paddingX="16"
-                justifyContent="space-between" alignItems="center">
+                fillWidth maxWidth="m" paddingY="24" gap="16"
+                mobileDirection="column"
+                justifyContent="space-between" alignItems="center"
+                className={styles.line}>
                 <Text
-                    variant="body-default-s"
-                    onBackground="neutral-strong">
-                    <Text
-                        onBackground="neutral-weak">
-                        © {currentYear} /
-                    </Text>
-                    <Text paddingX="4">
-                        {person.name}
-                    </Text>
-                    <Text onBackground="neutral-weak">
-                        / <SmartLink style={{marginLeft: '-0.125rem'}} href="https://pump.fun/coin/FdFUGJSzJXDCZemQbkBwYs3tZEvixyEc8cZfRqJrpump">$BEARCO</SmartLink>
-                    </Text>
+                    className={styles.text}
+                    onBackground="neutral-weak">
+                    © {currentYear} / <Text onBackground="neutral-strong">{person.name}</Text> / <SmartLink style={{margin: 0, padding: 0}} href="https://pump.fun/coin/FdFUGJSzJXDCZemQbkBwYs3tZEvixyEc8cZfRqJrpump">$BEARCO</SmartLink>
                 </Text>
                 <Flex
                     gap="16">

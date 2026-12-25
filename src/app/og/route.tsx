@@ -4,12 +4,24 @@ import { person } from '@/app/resources';
 
 export const runtime = 'edge';
 
+// Colors from src/once-ui/tokens/scheme.scss. This picture can't use the site's variables.
+const orange = '#fe6a00';
+const grid = '#0c0c0c';
+
+// Long titles get smaller letters, so they fit.
+function titleSize(title: string) {
+    if (title.length <= 60) return 128;
+    if (title.length <= 120) return 96;
+    return 72;
+}
+
 export async function GET(request: Request) {
     let url = new URL(request.url)
     let title = url.searchParams.get('title') || 'Portfolio'
-    const [fontData, xGlyphData] = await Promise.all([
-        fetch(new URL('../../../public/fonts/Inter.ttf', import.meta.url)).then((res) => res.arrayBuffer()),
-        // Inter has no "𝕏", used in the site owner's name. This subset holds only that character.
+    const [sansData, monoData, xGlyphData] = await Promise.all([
+        fetch(new URL('../../../public/fonts/IBMPlexSans-Regular.woff', import.meta.url)).then((res) => res.arrayBuffer()),
+        fetch(new URL('../../../public/fonts/IBMPlexMono-Regular.woff', import.meta.url)).then((res) => res.arrayBuffer()),
+        // IBM Plex has no "𝕏", used in the site owner's name. This subset holds only that character.
         fetch(new URL('../../../public/fonts/NotoSansMath-X.ttf', import.meta.url)).then((res) => res.arrayBuffer()),
     ]);
 
@@ -20,26 +32,46 @@ export async function GET(request: Request) {
                     display: 'flex',
                     width: '100%',
                     height: '100%',
-                    padding: '8rem',
-                    background: '#151515',
+                    padding: 80,
+                    backgroundColor: '#020202',
+                    backgroundImage: `linear-gradient(to right, ${grid} 2px, transparent 2px), linear-gradient(to bottom, ${grid} 2px, transparent 2px)`,
+                    backgroundSize: '120px 120px',
+                    fontFamily: 'IBM Plex Sans',
+                    color: '#eeeeee',
                 }}>
                 <div
                     style={{
                         display: 'flex',
                         flexDirection: 'column',
-                        justifyContent: 'center',
-                        gap: '4rem',
-                        fontFamily: 'Inter',
-                        fontStyle: 'normal',
-                        color: 'white',
+                        justifyContent: 'space-between',
+                        position: 'relative',
+                        width: '100%',
+                        height: '100%',
+                        padding: '72px 88px',
+                        border: '2px solid rgba(254, 106, 0, 0.6)',
+                        backgroundColor: '#0d0600',
                     }}>
+                    <div style={{ position: 'absolute', top: -2, right: -2, width: 160, height: 6, backgroundColor: orange }}/>
+                    <div style={{ position: 'absolute', top: -2, right: -2, width: 6, height: 160, backgroundColor: orange }}/>
                     <span
                         style={{
-                            fontSize: '8rem',
-                            lineHeight: '8rem',
-                            letterSpacing: '-0.05em',
+                            fontFamily: 'IBM Plex Mono',
+                            fontSize: 28,
+                            letterSpacing: '0.3em',
+                            textTransform: 'uppercase',
+                            color: orange,
+                        }}>
+                        {new URL(baseURL).hostname.replace('www.', '')}
+                    </span>
+                    <span
+                        style={{
+                            display: 'block',
+                            fontSize: titleSize(title),
+                            lineHeight: 1.1,
+                            letterSpacing: '-0.03em',
                             whiteSpace: 'pre-wrap',
                             textWrap: 'balance',
+                            lineClamp: 5,
                         }}>
                         {title}
                     </span>
@@ -47,39 +79,34 @@ export async function GET(request: Request) {
                         style={{
                             display: 'flex',
                             alignItems: 'center',
-                            gap: '5rem'
+                            gap: 40
                         }}>
                         <img src={baseURL + person.avatar}
-                            width={192}
-                            height={192}
+                            width={128}
+                            height={128}
                             style={{
-                                width: '12rem',
-                                height: '12rem',
                                 objectFit: 'cover',
-                                borderRadius: '100%',
+                                border: '2px solid #262626',
                             }}/>
                         <div
                             style={{
                                 display: 'flex',
                                 flexDirection: 'column',
-                                gap: '0.75rem'
+                                gap: 16
                             }}>
                             <span
                                 style={{
-                                    fontSize: '4.5rem',
-                                    lineHeight: '4.5rem',
-                                    whiteSpace: 'pre-wrap',
-                                    textWrap: 'balance',
+                                    fontSize: 48,
+                                    lineHeight: 1,
                                 }}>
                                 {person.name}
                             </span>
                             <span
                                 style={{
-                                    fontSize: '2.5rem',
-                                    lineHeight: '2.5rem',
-                                    whiteSpace: 'pre-wrap',
-                                    textWrap: 'balance',
-                                    opacity: '0.6'
+                                    fontFamily: 'IBM Plex Mono',
+                                    fontSize: 28,
+                                    lineHeight: 1,
+                                    color: '#929292',
                                 }}>
                                 {person.role}
                             </span>
@@ -93,8 +120,13 @@ export async function GET(request: Request) {
             height: 1080,
             fonts: [
                 {
-                    name: 'Inter',
-                    data: fontData,
+                    name: 'IBM Plex Sans',
+                    data: sansData,
+                    style: 'normal',
+                },
+                {
+                    name: 'IBM Plex Mono',
+                    data: monoData,
                     style: 'normal',
                 },
                 {
