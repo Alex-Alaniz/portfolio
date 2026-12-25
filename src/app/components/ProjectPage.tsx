@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 
-import { AvatarGroup, Button, Flex, Heading, Tag, Text } from '@/once-ui/components';
+import { AvatarGroup, Button, Flex, Tag, Text } from '@/once-ui/components';
 import { CustomMDX } from '@/app/components/mdx';
+import { SectionHeader } from '@/app/components/SectionHeader';
 import { baseURL, experiments, person, work } from '@/app/resources';
 import { formatDate, getProjects, Project, Section } from '@/app/utils';
 
@@ -88,15 +89,7 @@ export function ProjectPage({ project, section }: ProjectPageProps) {
 			<Flex
 				fillWidth gap="16"
 				direction="column">
-				<Text
-					variant="label-default-s"
-					onBackground="brand-weak">
-					{label}
-				</Text>
-				<Heading
-					variant="display-strong-l">
-					{title}
-				</Heading>
+				<SectionHeader as="h1" label={label} title={title}/>
 				<Text
 					variant="body-default-l"
 					onBackground="neutral-weak">

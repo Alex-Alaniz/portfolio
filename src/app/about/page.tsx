@@ -261,7 +261,7 @@ export default function About() {
                                                         border="neutral-medium"
                                                         borderStyle="solid-1"
                                                         radius="m"
-                                                        minWidth={image.width} height={image.height}>
+                                                        fillWidth maxWidth={image.width} height={image.height}>
                                                         <SmartImage
                                                             enlarge
                                                             radius="m"
@@ -346,7 +346,7 @@ export default function About() {
                                                         border="neutral-medium"
                                                         borderStyle="solid-1"
                                                         radius="m"
-                                                        minWidth={image.width} height={image.height}>
+                                                        fillWidth maxWidth={image.width} height={image.height}>
                                                         <SmartImage
                                                             enlarge
                                                             radius="m"

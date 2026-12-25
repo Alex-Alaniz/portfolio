@@ -61,7 +61,7 @@ export const Mailchimp = () => {
                 gradient={mailchimp.effects.gradient}
                 dots={mailchimp.effects.dots}
                 lines={mailchimp.effects.lines}/>
-            <Heading style={{position: 'relative'}}
+            <Heading as="h2" style={{position: 'relative'}}
                 marginBottom="s"
                 variant="display-strong-xs">
                 {newsletter.title}

@@ -49,9 +49,15 @@ const social = [
 const home = {
     label: 'Home',
     title: `${person.name} | BearifiedCo`,
-    description: `Founder of BearifiedCo — Building agentic payments and running a 39-agent AI organization.`,
-    headline: <>Agentic Payments &<br/>a 39-Agent AI Org</>,
-    subline: <>Founder at <InlineCode>BearifiedCo</InlineCode> — running a 39-agent AI organization on a single Mac mini M4 Pro. Building agentic payments, tokenized software, and 5 live products across AI, mobile, and Web3. Tokenized on Solana via $BEARCO with a 24/7 livestream on pump.fun.</>
+    description: `Founder of BearifiedCo. One human and 10 AI agents, building Storefront and Puestario in public.`,
+    headline: <>One human. 10 agents. <br/><span>Building in public.</span></>,
+    subline: <>I'm the founder of BearifiedCo. Right now we're building <strong>Storefront</strong>, a window sign that keeps a shop's hours live, and <strong>Puestario</strong>, AI agents set up for your business.</>
+}
+
+const livestream = {
+    kicker: 'Live',
+    title: '24/7 livestream',
+    note: 'Watch BearifiedCo being built in real time.'
 }
 
 const about = {
@@ -220,20 +226,26 @@ const about = {
 
 const blog = {
     label: 'Blog',
+    kicker: 'Writing',
     title: 'Building in Public',
+    note: 'Notes on AI agents, tokens and building software.',
     description: `Thoughts on AI organizations, agentic payments, tokenization, and building the future of software`
 }
 
 const work = {
     label: 'Work',
+    kicker: 'Now building',
     title: 'Current work',
+    note: `What I'm working on right now.`,
     description: `What I'm working on right now: Storefront, a window sign that keeps a shop's hours live, and Puestario, AI agents set up for your business.`
 }
 
 const experiments = {
     label: 'Experiments',
+    kicker: 'Everything else',
     title: 'Experiments',
-    description: `Projects I've built and tried along the way.`
+    note: `Projects I've built and tried along the way.`,
+    description: `Projects I've built and tried along the way, from payments for AI agents to an iOS app for crypto markets.`
 }
 
 const gallery = {
@@ -258,4 +270,4 @@ const gallery = {
     ]
 }
 
-export { person, social, newsletter, home, about, blog, work, experiments, gallery };
+export { person, social, newsletter, home, livestream, about, blog, work, experiments, gallery };

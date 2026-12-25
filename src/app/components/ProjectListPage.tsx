@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 
-import { Flex, Heading } from '@/once-ui/components';
+import { Flex } from '@/once-ui/components';
 import { ProjectCards } from '@/app/components/ProjectCards';
+import { SectionHeader } from '@/app/components/SectionHeader';
 import { baseURL, experiments, person, work } from '@/app/resources';
 import { getProjects, Section } from '@/app/utils';
 
@@ -41,12 +42,12 @@ interface ProjectListPageProps {
 }
 
 export function ProjectListPage({ section }: ProjectListPageProps) {
-	const { title, description } = sections[section];
+	const { kicker, title, note, description } = sections[section];
 
 	return (
 		<Flex
 			fillWidth maxWidth="m"
-			direction="column">
+			direction="column" gap="l">
 			<script
 				type="application/ld+json"
 				suppressHydrationWarning
@@ -72,9 +73,7 @@ export function ProjectListPage({ section }: ProjectListPageProps) {
 					}),
 				}}
 			/>
-			<Heading variant="display-strong-s" marginBottom="24">
-				{title}
-			</Heading>
+			<SectionHeader as="h1" label={kicker} title={title} note={note}/>
 			<ProjectCards section={section}/>
 		</Flex>
 	);

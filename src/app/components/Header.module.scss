@@ -3,10 +3,40 @@
     top: 0;
 }
 
+.side {
+    color: var(--neutral-on-background-weak);
+    font-family: var(--font-family-code);
+    font-size: 0.75rem;
+    white-space: nowrap;
+}
+
+.item {
+    padding: 0.5rem 0.875rem;
+    color: var(--neutral-on-background-weak);
+    font-family: var(--font-family-code);
+    font-size: 0.6875rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+
+    &:hover {
+        color: var(--neutral-on-background-strong);
+    }
+
+    &.selected {
+        border-color: transparent;
+        background: #171717;
+        color: var(--brand-on-background-weak);
+    }
+}
+
 @media (--s) {
     .position {
         top: auto;
         position: fixed;
         bottom: var(--static-space-24);
+    }
+
+    .item {
+        padding: 0.625rem 0.6875rem;
     }
 }

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useCallback } from 'react';
 import Hls from 'hls.js';
-import { Flex, Heading, Text, Button } from '@/once-ui/components';
+import { Flex, Text, Button } from '@/once-ui/components';
 import { bearco } from '@/app/resources';
 import styles from './Livestream.module.scss';
 
@@ -537,21 +537,6 @@ export const Livestream = () => {
             direction="column"
             gap="l"
             className={styles.livestreamContainer}>
-            <Flex direction="column" gap="s">
-                <Flex alignItems="center" gap="m">
-                    <Heading variant="display-strong-s">
-                        24/7 Coding Livestream
-                    </Heading>
-                    {streamData.isHD && (
-                        <span className={styles.hdBadge}>HD</span>
-                    )}
-                </Flex>
-                <Text onBackground="neutral-weak" variant="body-default-m">
-                    Watch BearifiedCo being built in real-time. Every line of code, every commit, complete transparency.
-                    {streamData.source === 'livepeer' && ' Streaming in HD directly from OBS.'}
-                </Text>
-            </Flex>
-
             {/* Video Player or Placeholder */}
             <div
                 ref={containerRef}

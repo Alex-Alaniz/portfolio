@@ -1,0 +1,40 @@
+.header {
+    align-items: flex-end;
+}
+
+.label {
+    color: var(--brand-on-background-weak);
+    font-family: var(--font-family-code);
+    font-size: 0.6875rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+}
+
+.title {
+    font-family: var(--font-family-heading);
+    font-size: clamp(2.125rem, 11vw, 4rem);
+    font-weight: var(--font-weight-normal);
+    letter-spacing: -0.025em;
+    line-height: 1;
+    text-transform: uppercase;
+}
+
+.note {
+    max-width: 17rem;
+    color: var(--neutral-on-background-weak);
+    font-family: var(--font-family-code);
+    font-size: 0.75rem;
+    line-height: 1.7;
+    text-align: right;
+}
+
+@media (--s) {
+    .header {
+        align-items: flex-start;
+    }
+
+    .note {
+        max-width: none;
+        text-align: left;
+    }
+}
