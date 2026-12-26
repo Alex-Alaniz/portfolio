@@ -11,7 +11,7 @@ const DIRECT_STREAM_ENABLED = process.env.NEXT_PUBLIC_DIRECT_STREAM_ENABLED === 
 // pump.fun has no official API for this: it can move or close the address without notice, as it did with the one for a
 // single coin. The panel then says that the status is unknown, and the log says why.
 const PUMP_FUN_LIVE = 'https://frontend-api-v3.pump.fun/coins/currently-live';
-const DEXSCREENER = `https://api.dexscreener.com/tokens/v1/solana/${BEARCO_TOKEN}`;
+const GECKOTERMINAL = `https://api.geckoterminal.com/api/v2/networks/solana/tokens/${BEARCO_TOKEN}`;
 
 // Make a new answer for every request. Otherwise Next keeps one, and after a quiet night the first visitor gets it.
 export const dynamic = 'force-dynamic';
@@ -104,18 +104,16 @@ async function fetchPumpFunStream(signal: AbortSignal): Promise<Stream> {
     }
 }
 
-// pump.fun tells other sites nothing about a coin that isn't live. DexScreener does, and has a public API for it. A coin
-// can trade in several places; the one with the most money in it has the most reliable price.
+// pump.fun tells other sites nothing about a coin that isn't live, so the market cap comes from GeckoTerminal's public
+// API. It often knows only what all tokens together are worth; every $BEARCO is on the market, so that's the same.
 async function fetchMarketCap(signal: AbortSignal): Promise<number | undefined> {
     try {
-        const pairs = await ask(DEXSCREENER, signal);
-        const [largest] = pairs
-            .filter((pair: any) => pair.baseToken?.address === BEARCO_TOKEN && pair.marketCap)
-            .sort((a: any, b: any) => (b.liquidity?.usd ?? 0) - (a.liquidity?.usd ?? 0));
-        if (!largest) throw new Error(`no market cap in the ${pairs.length} places it knows`);
-        return largest.marketCap;
+        const { data } = await ask(GECKOTERMINAL, signal);
+        const marketCap = Number(data.attributes.market_cap_usd ?? data.attributes.fdv_usd);
+        if (!marketCap) throw new Error('it knows the coin, but no market cap');
+        return marketCap;
     } catch (error) {
-        console.error(`No usable answer from ${DEXSCREENER}:`, error);
+        console.error(`No usable answer from ${GECKOTERMINAL}:`, error);
     }
 }
 
