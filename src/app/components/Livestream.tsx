@@ -4,33 +4,35 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 import Hls from 'hls.js';
 import classNames from 'classnames';
 import { Flex, Button } from '@/once-ui/components';
-import { bearco } from '@/app/resources';
+import { bearco, livestream } from '@/app/resources';
 import styles from './Livestream.module.scss';
 
 interface StreamData {
-    isLive: boolean;
+    isLive: boolean | null; // null: not known
     hlsPlaybackUrl?: string;
     hlsPlaybackUrlHigh?: string;
     hlsPlaybackUrlMedium?: string;
     hlsPlaybackUrlLow?: string;
     viewerCount?: number;
-    streamerName?: string;
     streamTitle?: string;
     thumbnail?: string;
     marketCap?: number;
-    source?: 'livepeer' | 'pumpfun' | 'none' | 'error';
+    source?: 'livepeer' | 'pumpfun';
     isHD?: boolean;
+    kept?: number; // How many answers in a row said nothing that could replace this
 }
 
 interface StreamStats {
-    bitrate: number;
+    bitrate?: number;
     resolution: string;
-    fps: number;
+    fps?: number;
     droppedFrames: number;
-    latency: number;
+    latency?: number;
 }
 
 type QualityLevel = 'auto' | 'low' | 'medium' | 'high';
+
+const HLS_TYPE = 'application/vnd.apple.mpegurl';
 
 const formatMarketCap = (marketCap?: number): string => {
     if (!marketCap) return '--';
@@ -55,7 +57,7 @@ export const Livestream = () => {
     const hlsRef = useRef<Hls | null>(null);
     const containerRef = useRef<HTMLDivElement>(null);
     const pointerIdle = useRef(false); // The page moves under the pointer, by the keys or a finger
-    const [streamData, setStreamData] = useState<StreamData>({ isLive: false });
+    const [streamData, setStreamData] = useState<StreamData>({ isLive: null });
     const [isLoading, setIsLoading] = useState(true);
     const [quality, setQuality] = useState<QualityLevel>('auto');
     const [isBuffering, setIsBuffering] = useState(false);
@@ -68,18 +70,15 @@ export const Livestream = () => {
     const [copied, setCopied] = useState(false);
     const [isPlaying, setIsPlaying] = useState(false);
     const [isPiP, setIsPiP] = useState(false);
-    const [streamStats, setStreamStats] = useState<StreamStats>({
-        bitrate: 0,
-        resolution: '--',
-        fps: 0,
-        droppedFrames: 0,
-        latency: 0,
-    });
+    const [playerRun, setPlayerRun] = useState(0); // Counts up when the player has to start over
+    const [videoFails, setVideoFails] = useState(false); // It doesn't load. The player keeps trying.
+    const [streamStats, setStreamStats] = useState<StreamStats>({ resolution: '--', droppedFrames: 0 });
     const controlsTimeoutRef = useRef<NodeJS.Timeout | null>(null);
     const statsIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
     // Fetch stream data from our API route
     const fetchStreamData = useCallback(async () => {
+        let data: any = { isLive: null };
         try {
             const response = await fetch('/api/stream');
 
@@ -87,39 +86,45 @@ export const Livestream = () => {
                 throw new Error('Failed to fetch stream data');
             }
 
-            const data = await response.json();
-
-            if (data.isLive && (data.playlistUrl || data.playlistUrlHigh)) {
-                setStreamData({
-                    isLive: true,
-                    hlsPlaybackUrl: data.playlistUrl,
-                    hlsPlaybackUrlHigh: data.playlistUrlHigh,
-                    hlsPlaybackUrlMedium: data.playlistUrlMedium,
-                    hlsPlaybackUrlLow: data.playlistUrlLow,
-                    viewerCount: data.viewerCount,
-                    streamerName: data.name || '$BEARCO',
-                    streamTitle: data.streamTitle,
-                    thumbnail: data.thumbnail,
-                    marketCap: data.marketCap,
-                    source: data.source,
-                    isHD: data.isHD,
-                });
-            } else {
-                setStreamData({
-                    isLive: data.isLive || false,
-                    thumbnail: data.thumbnail,
-                    streamerName: data.name || '$BEARCO',
-                    marketCap: data.marketCap,
-                    source: data.source,
-                    isHD: false,
-                });
-            }
+            data = await response.json();
         } catch (err) {
             console.log('Stream fetch error:', err);
-            setStreamData({ isLive: false });
-        } finally {
-            setIsLoading(false);
         }
+
+        const video = videoRef.current;
+        const plays = video && !video.paused && video.readyState > 2;
+
+        // pump.fun keeps other sites' scripts, such as hls.js, from reading its video. The browser itself may play it, if it
+        // has a player for such videos.
+        const canPlay = data.source !== 'pumpfun' || document.createElement('video').canPlayType(HLS_TYPE);
+        const playlists = canPlay ? data : {};
+
+        setStreamData((known) => {
+            const marketCap = data.marketCap ?? known.marketCap;
+
+            // An answer can say nothing about the stream, or about the video we have. What we knew stays then, so that one
+            // missed answer doesn't take a video away. After three in a row, only a video that still plays proves it right.
+            const kept = (known.kept ?? 0) + 1;
+            const saysNothing = data.isLive === null || (data.videoUnknown && known.source === 'livepeer');
+            if (saysNothing && (kept <= 3 || plays)) {
+                return { ...known, kept, marketCap, viewerCount: data.viewerCount ?? known.viewerCount };
+            }
+
+            return {
+                isLive: data.isLive,
+                hlsPlaybackUrl: playlists.playlistUrl,
+                hlsPlaybackUrlHigh: playlists.playlistUrlHigh,
+                hlsPlaybackUrlMedium: playlists.playlistUrlMedium,
+                hlsPlaybackUrlLow: playlists.playlistUrlLow,
+                viewerCount: data.viewerCount,
+                streamTitle: data.streamTitle,
+                thumbnail: data.thumbnail,
+                marketCap,
+                source: data.source,
+                isHD: data.isHD,
+            };
+        });
+        setIsLoading(false);
     }, []);
 
     // Get playback URL based on quality setting
@@ -232,35 +237,39 @@ export const Livestream = () => {
 
     // Update stream statistics
     const updateStats = useCallback(() => {
-        if (!videoRef.current || !hlsRef.current) return;
+        if (!videoRef.current) return;
 
         const video = videoRef.current;
-        const hls = hlsRef.current;
+        const hls = hlsRef.current; // Without it, the browser's own player is at work, and that one says less
 
         // Get current level info
-        const currentLevel = hls.levels[hls.currentLevel];
-        const resolution = currentLevel
-            ? `${currentLevel.width}x${currentLevel.height}`
+        const currentLevel = hls?.levels[hls.currentLevel];
+        const resolution = video.videoWidth
+            ? `${video.videoWidth}x${video.videoHeight}`
             : '--';
-        const bitrate = currentLevel ? currentLevel.bitrate / 1000 : 0;
+        const bitrate = currentLevel && currentLevel.bitrate / 1000;
 
         // Get video quality info
         const videoQuality = video.getVideoPlaybackQuality?.();
         const droppedFrames = videoQuality?.droppedVideoFrames || 0;
 
         // Estimate latency
-        const latency = hls.liveSyncPosition
+        const latency = hls?.liveSyncPosition
             ? Math.max(0, hls.liveSyncPosition - video.currentTime)
-            : 0;
+            : undefined;
 
         setStreamStats({
             bitrate,
             resolution,
-            fps: currentLevel?.frameRate || 30,
+            fps: currentLevel?.frameRate,
             droppedFrames,
             latency,
         });
     }, []);
+
+    const playbackUrl = getPlaybackUrl();
+    const hasVideo = !!streamData.isLive && !!playbackUrl;
+    const showsVideo = hasVideo && !videoFails;
 
     // Is someone pointing at the player, or does it only lie under the pointer? Scrolling with the keys brings it under
     // a mouse at rest, and once tapped it counts as pointed at, even after a finger has scrolled it out of sight.
@@ -308,7 +317,7 @@ export const Livestream = () => {
             // The keys are the page's, unless the video is showing and someone is using the player
             const pointedAt = containerRef.current?.matches(':hover') && !pointerIdle.current;
             const inUse = pointedAt || keyboardFocus || document.fullscreenElement === containerRef.current;
-            if (!videoRef.current || !inUse) {
+            if (!showsVideo || !inUse) {
                 pointerIdle.current = true; // This key may scroll the page
                 return;
             }
@@ -393,19 +402,25 @@ export const Livestream = () => {
 
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [isMuted, volume, keyboardFocus]);
+    }, [isMuted, volume, keyboardFocus, showsVideo]);
 
     // Initialize HLS player when stream is live
     useEffect(() => {
-        const playbackUrl = getPlaybackUrl();
-
         if (!streamData.isLive || !playbackUrl || !videoRef.current) {
             return;
         }
 
         const video = videoRef.current;
+        let restart: NodeJS.Timeout | undefined;
+        const startOver = () => {
+            setVideoFails(true);
+            restart ??= setTimeout(() => setPlayerRun((run) => run + 1), 5000);
+        };
+        const start = () => {
+            video.play().then(() => setIsPlaying(true)).catch(() => setIsPlaying(false));
+        };
 
-        if (Hls.isSupported()) {
+        if (Hls.isSupported() && streamData.source !== 'pumpfun') {
             const hls = new Hls({
                 enableWorker: true,
                 // Low latency mode for faster start and less buffering
@@ -471,7 +486,9 @@ export const Livestream = () => {
                     switch (data.type) {
                         case Hls.ErrorTypes.NETWORK_ERROR:
                             console.log('Network error, attempting recovery...');
-                            hls.startLoad();
+                            // Without a first playlist there is nothing to go on with
+                            if (hls.levels.length) hls.startLoad();
+                            else startOver();
                             break;
                         case Hls.ErrorTypes.MEDIA_ERROR:
                             console.log('Media error, attempting recovery...');
@@ -480,12 +497,14 @@ export const Livestream = () => {
                         default:
                             console.log('Fatal error, destroying and reloading...');
                             hls.destroy();
+                            startOver();
                             break;
                     }
                 } else if (data.details === Hls.ErrorDetails.BUFFER_STALLED_ERROR) {
                     // Only show buffering on actual stalls, not during normal loading
                     setIsBuffering(true);
-                    if (hls.liveSyncPosition) {
+                    // Only ever ahead: a jump back would play the last seconds again and again once the stream is over
+                    if (hls.liveSyncPosition && video.currentTime < hls.liveSyncPosition) {
                         video.currentTime = hls.liveSyncPosition;
                     }
                 }
@@ -499,22 +518,24 @@ export const Livestream = () => {
             });
 
             hlsRef.current = hls;
-
-            // Start stats interval
-            statsIntervalRef.current = setInterval(updateStats, 1000);
-        } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+        } else if (video.canPlayType(HLS_TYPE)) {
             video.src = playbackUrl;
-            video.addEventListener('loadedmetadata', () => {
-                video.play().then(() => setIsPlaying(true)).catch(() => setIsPlaying(false));
-            });
+            video.addEventListener('loadedmetadata', start);
+            video.addEventListener('error', startOver);
         }
+
+        // Start stats interval
+        statsIntervalRef.current = setInterval(updateStats, 1000);
 
         const handleWaiting = () => setIsBuffering(true);
         const handlePlaying = () => {
             setIsBuffering(false);
             setIsPlaying(true);
         };
-        const handleCanPlay = () => setIsBuffering(false);
+        const handleCanPlay = () => {
+            setIsBuffering(false);
+            setVideoFails(false);
+        };
         const handlePause = () => setIsPlaying(false);
         const handleLeavePiP = () => setIsPiP(false);
         const handleEnterPiP = () => setIsPiP(true);
@@ -527,6 +548,9 @@ export const Livestream = () => {
         video.addEventListener('enterpictureinpicture', handleEnterPiP);
 
         return () => {
+            clearTimeout(restart);
+            video.removeEventListener('loadedmetadata', start);
+            video.removeEventListener('error', startOver);
             video.removeEventListener('waiting', handleWaiting);
             video.removeEventListener('playing', handlePlaying);
             video.removeEventListener('canplay', handleCanPlay);
@@ -541,7 +565,7 @@ export const Livestream = () => {
                 clearInterval(statsIntervalRef.current);
             }
         };
-    }, [streamData.isLive, streamData.isHD, getPlaybackUrl, quality, updateStats]);
+    }, [streamData.isLive, streamData.source, playbackUrl, playerRun, updateStats]);
 
     // Poll for stream updates
     useEffect(() => {
@@ -559,8 +583,6 @@ export const Livestream = () => {
         };
     }, []);
 
-    const playbackUrl = getPlaybackUrl();
-
     // The shape of the volume icon, based on the level. The icon itself has to stay the same element: the player
     // redraws every second, and replacing the icon under a pressed mouse button would lose the click.
     const volumeIcon = isMuted || volume === 0
@@ -569,15 +591,18 @@ export const Livestream = () => {
         ? 'M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z'
         : 'M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z';
 
-    const playSquare = (
-        <span className={styles.play}>
-            <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
-                <path d="M4 2l15 9-15 9z" fill="currentColor"/>
-            </svg>
-        </span>
+    const playIcon = (
+        <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+            <path d="M4 2l15 9-15 9z" fill="currentColor"/>
+        </svg>
     );
 
-    const showsVideo = streamData.isLive && playbackUrl;
+    const liveBadge = (
+        <div className={classNames(styles.badge, styles.liveBadge)}>
+            {['LIVE', streamData.isHD && 'HD', streamData.viewerCount && `${streamData.viewerCount} watching`].filter(Boolean).join(' • ')}
+        </div>
+    );
+
     const controlsShown = showControls || keyboardFocus;
 
     // When the stream ends the controls go, and no blur event says that the focus went with them.
@@ -585,12 +610,17 @@ export const Livestream = () => {
         if (!showsVideo) setKeyboardFocus(false);
     }, [showsVideo]);
 
+    // A video that comes back starts at full volume, but the visitor may have turned the last one down.
+    useEffect(() => {
+        if (videoRef.current) videoRef.current.volume = volume;
+    }, [hasVideo, volume]);
+
     return (
         <Flex
             fillWidth
             direction="column"
             gap="20">
-            <div className={classNames(styles.panel, showsVideo && styles.live)}>
+            <div className={classNames(styles.panel, hasVideo && styles.live)}>
                 <div className={styles.bar}>
                     <span className={styles.squares} aria-hidden="true"><i/><i/><i/></span>
                     <span className={styles.title}>
@@ -607,18 +637,20 @@ export const Livestream = () => {
                         setShowControls(false);
                         setShowVolumeSlider(false);
                     }}>
+                    {hasVideo && (
+                        <video
+                            ref={videoRef}
+                            className={styles.video}
+                            playsInline
+                            muted={isMuted}
+                            poster={streamData.thumbnail}
+                            preload="auto"
+                            onClick={togglePlay}
+                        />
+                    )}
+
                     {showsVideo ? (
                         <>
-                            <video
-                                ref={videoRef}
-                                className={styles.video}
-                                playsInline
-                                muted={isMuted}
-                                poster={streamData.thumbnail}
-                                preload="auto"
-                                onClick={togglePlay}
-                            />
-
                             {/* Stream Stats Overlay */}
                             {showStats && (
                                 <div className={styles.stats}>
@@ -628,15 +660,15 @@ export const Livestream = () => {
                                     </div>
                                     <div>
                                         <span>Bitrate:</span>
-                                        <span>{formatBitrate(streamStats.bitrate)}</span>
+                                        <span>{streamStats.bitrate ? formatBitrate(streamStats.bitrate) : '--'}</span>
                                     </div>
                                     <div>
                                         <span>FPS:</span>
-                                        <span>{streamStats.fps}</span>
+                                        <span>{streamStats.fps ?? '--'}</span>
                                     </div>
                                     <div>
                                         <span>Latency:</span>
-                                        <span>{streamStats.latency.toFixed(1)}s</span>
+                                        <span>{streamStats.latency === undefined ? '--' : `${streamStats.latency.toFixed(1)}s`}</span>
                                     </div>
                                     <div>
                                         <span>Dropped:</span>
@@ -662,14 +694,11 @@ export const Livestream = () => {
                                 <div
                                     className={classNames(styles.paused, controlsShown && styles.besideControls)}
                                     onClick={() => videoRef.current?.play()}>
-                                    {playSquare}
+                                    <span className={styles.play}>{playIcon}</span>
                                 </div>
                             )}
 
-                            {/* Live Indicator with HD badge */}
-                            <div className={classNames(styles.badge, styles.liveBadge)}>
-                                LIVE {streamData.isHD && '• HD'} {streamData.viewerCount ? `• ${streamData.viewerCount} watching` : ''}
-                            </div>
+                            {liveBadge}
 
                             {/* Keyboard Shortcuts Hint */}
                             {controlsShown && (
@@ -778,22 +807,25 @@ export const Livestream = () => {
                                 </div>
                             </div>
                         </>
-                    ) : (
-                        // Offline Placeholder
+                    ) : streamData.isLive ? (
+                        // There's no video that plays here, or it doesn't load at the moment. The link covers the player then.
                         <a
                             href={bearco.pumpFunUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            aria-label="Watch $BEARCO on pump.fun (opens in a new tab)"
+                            aria-label="Watch on pump.fun (opens in a new tab)"
                             className={styles.streamLink}>
                             {streamData.thumbnail && (
                                 <img src={streamData.thumbnail} alt="" className={styles.thumbnail}/>
                             )}
-                            {playSquare}
-                            {streamData.isLive && (
-                                <span className={styles.badge}>Loading stream...</span>
-                            )}
+                            <span className={classNames(styles.play, styles.watch)}>{playIcon} Watch on pump.fun</span>
+                            {liveBadge}
                         </a>
+                    ) : !isLoading && (
+                        <div className={styles.notice}>
+                            <span>{streamData.isLive === null ? 'Status unknown' : 'Off air'}</span>
+                            <p>{streamData.isLive === null ? livestream.unknown : livestream.offline}</p>
+                        </div>
                     )}
                 </div>
 
@@ -815,7 +847,7 @@ export const Livestream = () => {
                         <div>
                             <dt>Status</dt>
                             <dd className={classNames(streamData.isLive && styles.on)}>
-                                {isLoading ? '...' : streamData.isLive ? 'LIVE' : 'Offline'}
+                                {isLoading ? '...' : streamData.isLive === null ? '--' : streamData.isLive ? 'LIVE' : 'Offline'}
                                 {streamData.isHD && streamData.isLive && ' HD'}
                             </dd>
                         </div>
@@ -823,7 +855,7 @@ export const Livestream = () => {
                             <dt>Market cap</dt>
                             <dd>{formatMarketCap(streamData.marketCap)}</dd>
                         </div>
-                        {streamData.isLive && streamData.viewerCount !== undefined && (
+                        {streamData.isLive && typeof streamData.viewerCount === 'number' && (
                             <div>
                                 <dt>Viewers</dt>
                                 <dd>{streamData.viewerCount}</dd>
@@ -855,7 +887,7 @@ export const Livestream = () => {
                     href={bearco.pumpFunUrl}
                     variant="primary"
                     suffixIcon="arrowUpRight">
-                    {streamData.isLive ? 'Open in pump.fun' : 'Watch on pump.fun'}
+                    {streamData.isLive ? 'Watch on pump.fun' : 'Open on pump.fun'}
                 </Button>
                 <Button
                     href={`https://solscan.io/token/${bearco.tokenAddress}`}
