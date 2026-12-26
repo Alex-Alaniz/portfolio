@@ -97,7 +97,7 @@ async function fetchPumpFunMetadata(): Promise<PumpFunMetadata> {
 
         // Fallback to coin data
         const coinResponse = await fetch(
-            `https://frontend-api-v3.pump.fun/coins/${BEARCO_TOKEN}`,
+            `https://frontend-api-v3.pump.fun/coins-v3/${BEARCO_TOKEN}`,
             {
                 headers: {
                     'Accept': 'application/json',
@@ -217,7 +217,7 @@ export async function GET() {
 
         // Token not live, return metadata only
         const coinResponse = await fetch(
-            `https://frontend-api-v3.pump.fun/coins/${BEARCO_TOKEN}`,
+            `https://frontend-api-v3.pump.fun/coins-v3/${BEARCO_TOKEN}`,
             {
                 headers: {
                     'Accept': 'application/json',
