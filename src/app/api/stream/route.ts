@@ -103,6 +103,7 @@ async function fetchPumpFunStream(signal: AbortSignal): Promise<Stream> {
                 };
             }
             if (!coins.length) return { isLive: false };
+            if (!coins.some((coin: any) => coin.mint)) throw new Error(`no coins in ${JSON.stringify(coins).slice(0, 300)}`);
 
             offset += coins.length;
         }
