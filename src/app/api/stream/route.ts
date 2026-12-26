@@ -56,6 +56,13 @@ async function fetchLivepeerStatus(): Promise<LivepeerStreamStatus | null> {
     }
 }
 
+// pump.fun has no official API, so its answers can change without notice. In the panel a refusal looks the same as a coin
+// that isn't live; the log is the only place that tells them apart.
+async function logRefusal(response: Response) {
+    const reason = (await response.text()).replace(/\s+/g, ' ').slice(0, 300);
+    console.error(`pump.fun answered ${response.status} to ${response.url}: ${reason}`);
+}
+
 // Fetch pump.fun token metadata (viewer count, name, thumbnail)
 async function fetchPumpFunMetadata(): Promise<PumpFunMetadata> {
     try {
@@ -110,6 +117,7 @@ async function fetchPumpFunMetadata(): Promise<PumpFunMetadata> {
             };
         }
 
+        await logRefusal(coinResponse);
         return { name: '$BEARCO' };
     } catch (error) {
         console.error('PumpFun metadata error:', error);
@@ -133,6 +141,7 @@ async function fetchPumpFunStream() {
         );
 
         if (!response.ok) {
+            await logRefusal(response);
             return null;
         }
 
