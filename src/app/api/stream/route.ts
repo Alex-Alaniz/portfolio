@@ -12,11 +12,11 @@ const DIRECT_STREAM_ENABLED = process.env.NEXT_PUBLIC_DIRECT_STREAM_ENABLED === 
 // single coin. The panel then says that the status is unknown, and the log says why.
 const PUMP_FUN_LIVE = 'https://frontend-api-v3.pump.fun/coins/currently-live';
 
-// What the coin is worth
-const SOL = 'So11111111111111111111111111111111111111112';
-const GECKOTERMINAL = `https://api.geckoterminal.com/api/v2/networks/solana/tokens/multi/${BEARCO_TOKEN},${SOL}`;
+// $BEARCO is bought and sold on PumpSwap, pump.fun's exchange. These two accounts hold what's in its pool there.
 const SOLANA = 'https://api.mainnet.solana.com';
-const BEARCO_CURVE = '6hRyn3ZBuZKEFkegQb14ZuXZnV2ZZnBSPoDXh1HDSutz'; // pump.fun's account that sells $BEARCO; follows from the token
+const POOL_BEARCO = '2smXAfgMGnRrfs6ZoBoVBFD7FCQgFViFoq6vAkSErw1K';
+const POOL_SOL = '9NFxaCDXhZPN9ark6QEFjdKACvB812ZqM4PDTwpPoMru';
+const SOL_PRICE = 'https://api.coinbase.com/v2/prices/SOL-USD/spot';
 
 // Make a new answer for every request. Otherwise Next keeps one, and after a quiet night the first visitor gets it.
 export const dynamic = 'force-dynamic';
@@ -113,31 +113,29 @@ async function fetchPumpFunStream(signal: AbortSignal): Promise<Stream> {
     }
 }
 
-// pump.fun tells other sites nothing about a coin that isn't live, and GeckoTerminal has no price for one that nobody
-// trades. The blockchain still has it then: it follows from the two reserves of the account pump.fun sells the coin from.
+// pump.fun tells other sites nothing about a coin that isn't live, and price services drop one that nobody trades. So this
+// works it out from the blockchain: the pool sells $BEARCO at the ratio of its two balances.
 async function fetchMarketCap(signal: AbortSignal): Promise<number | undefined> {
     try {
-        const { data } = await ask(GECKOTERMINAL, { signal });
-        const [bearco, sol] = [BEARCO_TOKEN, SOL].map(
-            (address) => data.find((token: any) => token.attributes.address === address)?.attributes,
-        );
-        if (bearco?.fdv_usd) return Number(bearco.fdv_usd);
-
-        const answer = await ask(SOLANA, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                jsonrpc: '2.0', id: 1, method: 'getAccountInfo', params: [BEARCO_CURVE, { encoding: 'base64' }],
+        const [accounts, price] = await Promise.all([
+            ask(SOLANA, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    jsonrpc: '2.0',
+                    id: 1,
+                    method: 'getMultipleAccounts',
+                    params: [[BEARCO_TOKEN, POOL_BEARCO, POOL_SOL], { encoding: 'jsonParsed' }],
+                }),
+                signal,
             }),
-            signal,
-        });
-        if (!answer.result?.value) throw new Error(`no account ${BEARCO_CURVE} in ${JSON.stringify(answer)}`);
+            ask(SOL_PRICE, { signal }),
+        ]);
+        if (!accounts.result) throw new Error(`Solana says ${JSON.stringify(accounts)}`);
 
-        const account = Buffer.from(answer.result.value.data[0], 'base64');
-        const [tokens, lamports, supply] = [8, 16, 40].map((position) => Number(account.readBigUInt64LE(position)));
-        if (!tokens) throw new Error('$BEARCO has left the account that pump.fun sold it from');
-
-        return (lamports / 1e9) * (supply / tokens) * Number(sol.price_usd);
+        const [token, bearco, sol] = accounts.result.value.map((account: any) => account.data.parsed.info);
+        const poolShare = Number(bearco.tokenAmount.amount) / Number(token.supply);
+        return (Number(sol.tokenAmount.uiAmountString) / poolShare) * Number(price.data.amount);
     } catch (error) {
         console.error('No market cap for $BEARCO:', error);
     }
