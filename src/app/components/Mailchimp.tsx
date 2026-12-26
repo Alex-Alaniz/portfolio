@@ -3,9 +3,9 @@
 import { mailchimp } from '@/app/resources'
 import { newsletter } from '@/app/resources'
 import { Button, Flex, Heading, Input, Text } from '@/once-ui/components';
-import { Background } from '@/once-ui/components/Background';
 import { useState } from 'react';
 
+import styles from '@/app/components/Mailchimp.module.scss';
 
 function debounce<T extends (...args: any[]) => void>(func: T, delay: number): T {
     let timeout: ReturnType<typeof setTimeout>;
@@ -51,43 +51,26 @@ export const Mailchimp = () => {
 
     return (
         <Flex
-            style={{overflow: 'hidden'}}
-            position="relative"
-            fillWidth padding="l"  radius="l" marginBottom="m"
-            direction="column" alignItems="center" align="center"
-            background="surface" border="neutral-medium" borderStyle="solid-1">
-            <Background
-                position="absolute"
-                gradient={mailchimp.effects.gradient}
-                dots={mailchimp.effects.dots}
-                lines={mailchimp.effects.lines}/>
-            <Heading style={{position: 'relative'}}
-                marginBottom="s"
-                variant="display-strong-xs">
-                {newsletter.title}
-            </Heading>
-            <Text
-                style={{
-                    position: 'relative',
-                    maxWidth: 'var(--responsive-width-xs)'
-                }}
-                wrap="balance"
-                marginBottom="l"
-                onBackground="neutral-medium">
-                {newsletter.description}
-            </Text>
+            fillWidth padding="l" gap="l" marginBottom="m"
+            mobileDirection="column" alignItems="center"
+            className={styles.panel}>
+            <Flex
+                fillWidth direction="column" gap="12">
+                <Heading as="h2" className={styles.title}>
+                    {newsletter.title}
+                </Heading>
+                <Text as="p" className={styles.description}>
+                    {newsletter.description}
+                </Text>
+            </Flex>
             <form
-                style={{
-                    width: '100%',
-                    display: 'flex',
-                    justifyContent: 'center'
-                }}
+                className={styles.form}
                 action={mailchimp.action}
                 method="post"
                 id="mc-embedded-subscribe-form"
                 name="mc-embedded-subscribe-form">
                 <Flex id="mc_embed_signup_scroll"
-                    fillWidth maxWidth={24} gap="8">
+                    fillWidth gap="8">
                     <Input
                         formNoValidate
                         labelAsPlaceholder
@@ -95,6 +78,7 @@ export const Mailchimp = () => {
                         name="EMAIL"
                         type="email"
                         label="Email"
+                        aria-label="Email"
                         required
                         onChange={(e) => {
                             if (error) {

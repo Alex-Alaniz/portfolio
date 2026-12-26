@@ -1,0 +1,15 @@
+.line {
+    border-top: 1px solid var(--neutral-border-medium);
+}
+
+.text {
+    font-family: var(--font-family-code);
+    font-size: 0.75rem;
+}
+
+/* On phones the menu floats over the bottom of the page: leave room to scroll the footer clear of it. */
+@media (--s) {
+    .footer {
+        padding-bottom: 6rem;
+    }
+}

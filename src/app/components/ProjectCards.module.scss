@@ -1,0 +1,205 @@
+/* bearified.co's project cards. Current work is always lit in orange; experiments light up on hover. */
+
+.cards {
+    display: grid;
+    width: 100%;
+}
+
+.work {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+}
+
+.experiments {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: minmax(12.125rem, auto);
+    gap: 1.25rem;
+
+    .card:first-child {
+        grid-column: span 2;
+    }
+}
+
+.card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.125rem;
+    padding: 1.25rem;
+    border: 1px solid var(--neutral-border-medium);
+    background: var(--surface-background);
+    transition: border-color 0.5s, background-color 0.5s;
+
+    /* The corner lines */
+    &::before,
+    &::after {
+        content: '';
+        position: absolute;
+        top: -1px;
+        right: -1px;
+        background: var(--brand-solid-medium);
+        opacity: 0;
+        transition: opacity 0.5s;
+    }
+
+    &::before {
+        width: 3rem;
+        height: 1px;
+    }
+
+    &::after {
+        width: 1px;
+        height: 3rem;
+    }
+}
+
+.work .card {
+    min-height: 21rem;
+    padding: 1.5rem;
+}
+
+.work .card,
+.card:hover,
+.card:focus-within {
+    border-color: rgba(254, 106, 0, 0.6);
+    background-color: #120900;
+
+    &::before,
+    &::after {
+        opacity: 1;
+    }
+
+    .title,
+    .index {
+        color: var(--brand-on-background-weak);
+    }
+}
+
+.work .card:hover {
+    border-color: var(--brand-solid-medium);
+    background-color: #1a0d00;
+}
+
+.label {
+    color: var(--neutral-on-background-weak);
+    font-family: var(--font-family-code);
+    font-size: 0.625rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.title {
+    font-family: var(--font-family-heading);
+    font-size: 1.75rem;
+    font-weight: var(--font-weight-normal);
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+    transition: color 0.3s;
+}
+
+.work .title {
+    font-size: 2.875rem;
+}
+
+.link {
+    color: inherit;
+
+    /* The title turns orange instead. */
+    &:hover {
+        text-decoration: none;
+    }
+
+    /* Stretch the link over the whole card, so clicking anywhere opens it. */
+    &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+    }
+
+    &:focus-visible {
+        outline: none;
+
+        &::after {
+            outline: 1px solid var(--brand-solid-medium);
+            outline-offset: 3px;
+        }
+    }
+
+    /* The arrow on links that leave this site */
+    svg {
+        margin-left: 0.5em;
+    }
+}
+
+.summary {
+    max-width: 25rem;
+    padding-right: 1.625rem;
+    color: var(--neutral-on-background-weak);
+    font-family: var(--font-family-code);
+    font-size: 0.75rem;
+    line-height: 1.65;
+}
+
+.work .summary {
+    padding-right: 0;
+    font-size: 0.8125rem;
+}
+
+.tags {
+    --neutral-on-background-medium: var(--neutral-on-background-weak);
+    padding-right: 2rem;
+}
+
+.index {
+    position: absolute;
+    right: 1rem;
+    bottom: 1rem;
+    color: var(--neutral-on-background-weak);
+    font-family: var(--font-family-code);
+    font-size: 0.625rem;
+    line-height: 1;
+    transition: color 0.3s;
+}
+
+.hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+@media (--m) {
+    .experiments {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (--s) {
+    .work,
+    .experiments {
+        grid-template-columns: minmax(0, 1fr);
+        grid-auto-rows: auto;
+        gap: 0.75rem;
+
+        .card:first-child {
+            grid-column: auto;
+        }
+    }
+
+    .experiments .card {
+        min-height: 9.5rem;
+    }
+
+    .work .card {
+        min-height: 18rem;
+        padding: 1.25rem;
+    }
+
+    .work .title {
+        font-size: 2.375rem;
+    }
+}

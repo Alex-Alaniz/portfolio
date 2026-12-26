@@ -16,6 +16,20 @@ type Metadata = {
     image?: string;
     images: string[];
     team: Team[];
+    label: string;
+    tags: string[];
+    link?: string;
+    order: number;
+};
+
+export type Section = 'work' | 'experiments';
+
+export type Project = {
+    slug: string;
+    metadata: Metadata;
+    content: string;
+    hasPage: boolean;
+    href: string;
 };
 
 function getMDXFiles(dir: string) {
@@ -40,6 +54,10 @@ function readMDXFile(filePath: string) {
         summary: data.summary || '',
         images: data.images || [],
         team: data.team || [],
+        label: data.label || '',
+        tags: data.tags || [],
+        link: data.link,
+        order: data.order ?? 999,
     };
 
     return { metadata, content };
@@ -62,6 +80,23 @@ function getMDXData(dir: string) {
 export function getPosts(customPath = ['', '', '', '']) {
     const postsDir = path.join(process.cwd(), ...customPath);
     return getMDXData(postsDir);
+}
+
+// The folder a project file sits in decides which page the project appears on.
+// A file with only a header gets no page of its own: its card opens `link` instead.
+export function getProjects(section: Section): Project[] {
+    return getPosts(['src', 'app', section, 'projects'])
+        .map((post) => {
+            const hasPage = post.content.trim() !== '';
+            const href = hasPage ? `/${section}/${post.slug}` : post.metadata.link;
+
+            if (!href) {
+                throw new Error(`${section}/projects/${post.slug}.mdx needs a link, or some text for its own page`);
+            }
+
+            return { ...post, hasPage, href };
+        })
+        .sort((a, b) => a.metadata.order - b.metadata.order);
 }
 
 export function formatDate(date: string, includeRelative = false) {

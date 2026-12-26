@@ -42,8 +42,8 @@
     color: var(--neutral-on-background-strong);
 
     &:hover, &:focus {
-        background: var(--neutral-background-strong);
-        border-color: var(--neutral-border-strong);
+        border-color: var(--brand-border-strong);
+        color: var(--brand-on-background-weak);
     }
 }
 
@@ -54,8 +54,8 @@
     color: var(--neutral-on-background-strong);
 
     &:hover, &:focus {
-        background: var(--neutral-alpha-weak);
-        border-color: var(--neutral-border-strong);
+        border-color: var(--brand-border-strong);
+        color: var(--brand-on-background-weak);
     }
 }
 

@@ -1,12 +1,17 @@
-import { Avatar, Button, Flex, Heading, Icon, IconButton, SmartImage, Tag, Text } from '@/once-ui/components';
+import { Avatar, Button, Flex, Heading, Icon, SmartImage, Tag, Text } from '@/once-ui/components';
 import { person, about, social, baseURL } from '@/app/resources'
+import { isOpen, RouteGuard } from '@/app/components/RouteGuard';
 import TableOfContents from '@/app/about/components/TableOfContents';
 import styles from '@/app/about/about.module.scss'
 
 export function generateMetadata() {
+	if (!isOpen('/about')) {
+		return {}; // The site's own title and summary
+	}
+
 	const title = about.title;
 	const description = about.description;
-	const ogImage = `https://raw.githubusercontent.com/devAlexDotEth/portfolio/refs/heads/main/public/images/avatar.jpg`;
+	const ogImage = `${baseURL}${person.avatar}`;
 
 	return {
 		title,
@@ -32,6 +37,14 @@ export function generateMetadata() {
 	};
 }
 
+// Entries in content.js can have pictures. None do right now, so TypeScript can't tell their shape by itself.
+interface Picture {
+    src: string;
+    alt: string;
+    width: number;
+    height: number;
+}
+
 const structure = [
     { 
         title: about.intro.title,
@@ -55,7 +68,15 @@ const structure = [
     },
 ]
 
-export default function About() {
+export default function Page() {
+    return (
+        <RouteGuard path="/about">
+            <About/>
+        </RouteGuard>
+    );
+}
+
+function About() {
     return (
         <Flex
             fillWidth maxWidth="m"
@@ -69,7 +90,7 @@ export default function About() {
                         '@type': 'Person',
                         name: person.name,
                         jobTitle: person.role,
-                        description: about.intro.description,
+                        description: about.description,
                         url: `${baseURL}/about`,
                         image: `${baseURL}${person.avatar}`,
                         sameAs: social
@@ -83,15 +104,9 @@ export default function About() {
                 }}
             />
             { about.tableOfContent.display && (
-                <Flex
-                    style={{ left: '0', top: '50%', transform: 'translateY(-50%)' }}
-                    position="fixed"
-                    paddingLeft="24" gap="32"
-                    direction="column" hide="s">
-                    <TableOfContents
-                        structure={structure}
-                        about={about} />
-                </Flex>
+                <TableOfContents
+                    structure={structure}
+                    about={about} />
             )}
             <Flex
                 fillWidth
@@ -137,28 +152,15 @@ export default function About() {
                         {about.calendar.display && (
                             <Flex
                                 className={styles.blockAlign}
-                                style={{
-                                    backdropFilter: 'blur(var(--static-space-1))',
-                                    border: '1px solid var(--brand-alpha-medium)',
-                                    width: 'fit-content'
-                                }}
-                                alpha="brand-weak" radius="full"
-                                fillWidth padding="4" gap="8" marginBottom="m"
-                                alignItems="center">
-                                <Flex paddingLeft="12">
-                                    <Icon
-                                        name="calendar"
-                                        onBackground="brand-weak"/>
-                                </Flex>
-                                <Flex
-                                    paddingX="8">
-                                    Schedule a call
-                                </Flex>
-                                <IconButton
+                                marginBottom="m">
+                                <Button
                                     href={about.calendar.link}
-                                    data-border="rounded"
                                     variant="tertiary"
-                                    icon="chevronRight"/>
+                                    prefixIcon="calendar"
+                                    suffixIcon="chevronRight"
+                                    className={styles.call}>
+                                    Schedule a call
+                                </Button>
                             </Flex>
                         )}
                         <Heading
@@ -255,13 +257,13 @@ export default function About() {
                                             <Flex
                                                 fillWidth paddingTop="m" paddingLeft="40"
                                                 wrap>
-                                                {experience.images.map((image, index) => (
+                                                {(experience.images as Picture[]).map((image, index) => (
                                                     <Flex
                                                         key={index}
                                                         border="neutral-medium"
                                                         borderStyle="solid-1"
                                                         radius="m"
-                                                        minWidth={image.width} height={image.height}>
+                                                        fillWidth maxWidth={image.width} height={image.height}>
                                                         <SmartImage
                                                             enlarge
                                                             radius="m"
@@ -328,6 +330,7 @@ export default function About() {
                                         fillWidth gap="4"
                                         direction="column">
                                         <Text
+                                            id={skill.title}
                                             variant="heading-strong-l">
                                             {skill.title}
                                         </Text>
@@ -340,13 +343,13 @@ export default function About() {
                                             <Flex
                                                 fillWidth paddingTop="m" gap="12"
                                                 wrap>
-                                                {skill.images.map((image, index) => (
+                                                {(skill.images as Picture[]).map((image, index) => (
                                                     <Flex
                                                         key={index}
                                                         border="neutral-medium"
                                                         borderStyle="solid-1"
                                                         radius="m"
-                                                        minWidth={image.width} height={image.height}>
+                                                        fillWidth maxWidth={image.width} height={image.height}>
                                                         <SmartImage
                                                             enlarge
                                                             radius="m"

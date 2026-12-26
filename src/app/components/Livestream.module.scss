@@ -1,64 +1,98 @@
-.livestreamContainer {
-    max-width: 100%;
+/* The livestream, framed like one of bearified.co's windows: a bar with three squares,
+   the picture, and the details beside it. A live video takes the full width instead. */
+
+.panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    width: 100%;
+    border: 1px solid var(--neutral-border-strong);
+    background: #030303;
 }
 
-.streamLink {
-    display: block;
-    width: 100%;
-    height: 100%;
-    text-decoration: none;
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
+.live {
+    grid-template-columns: minmax(0, 1fr);
+}
 
-    &:hover {
-        transform: translateY(-4px);
+.bar {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.6875rem 1rem;
+    border-bottom: 1px solid var(--neutral-border-strong);
+    color: var(--neutral-on-background-weak);
+    font-family: var(--font-family-code);
+    font-size: 0.625rem;
+    letter-spacing: 0.1em;
+    line-height: 1.4;
+    text-transform: uppercase;
+}
 
-        .playButton {
-            transform: scale(1.1);
+.title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.squares {
+    display: flex;
+    flex: none;
+    gap: 0.5rem;
+
+    i {
+        width: 0.5rem;
+        height: 0.5rem;
+        border: 1px solid var(--neutral-on-background-strong);
+
+        &:nth-child(1) {
+            border-color: var(--brand-solid-medium);
+            background: var(--brand-solid-medium);
         }
 
-        .gradientBg {
-            animation-duration: 2s;
+        &:nth-child(2) {
+            background: var(--neutral-on-background-strong);
         }
     }
 }
 
-.streamWrapper {
+/* The picture: a dotted panel, or the video */
+
+.picture {
     position: relative;
-    background: var(--neutral-background-medium);
-    border-radius: var(--radius-l);
+    min-height: 18.75rem;
     overflow: hidden;
+    border-right: 1px solid var(--neutral-border-strong);
 }
 
-.videoPlayer {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+.live .picture {
+    min-height: 0;
+    aspect-ratio: 16 / 9;
+    border-right: 0;
+    border-bottom: 1px solid var(--neutral-border-strong);
     background: #000;
-    cursor: pointer;
 
-    // Hardware acceleration for smooth playback
-    transform: translateZ(0);
-    will-change: contents;
-    backface-visibility: hidden;
-
-    // Optimize rendering
-    image-rendering: auto;
-    -webkit-transform: translate3d(0, 0, 0);
+    &:fullscreen {
+        border: 0;
+    }
 }
 
-.streamPreview {
+.streamLink {
     position: absolute;
     inset: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    overflow: hidden;
-    cursor: pointer;
+    background:
+        radial-gradient(ellipse at center, rgba(3, 3, 3, 0.25), #030303 74%),
+        radial-gradient(circle at center, var(--neutral-on-background-strong) 0 0.7px, transparent 1px) 0 0 / 6px 6px;
+
+    &:focus-visible {
+        outline-offset: -4px;
+    }
 }
 
-.thumbnailBg {
+.thumbnail {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -67,514 +101,398 @@
     filter: brightness(0.4);
 }
 
-.gradientBg {
-    position: absolute;
-    inset: -50%;
-    background: conic-gradient(
-        from 0deg,
-        var(--brand-solid-strong) 0deg,
-        var(--accent-solid-strong) 60deg,
-        var(--brand-solid-medium) 120deg,
-        var(--accent-solid-medium) 180deg,
-        var(--brand-solid-strong) 240deg,
-        var(--accent-solid-strong) 300deg,
-        var(--brand-solid-strong) 360deg
-    );
-    opacity: 0.3;
-    animation: rotate 8s linear infinite;
+.play {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 4rem;
+    height: 4rem;
+    background: var(--brand-solid-medium);
+    color: var(--brand-on-solid-strong);
+    transition: background-color 0.3s;
 }
 
-.scanLine {
+.streamLink:hover .play,
+.paused:hover .play {
+    background: var(--brand-solid-strong);
+}
+
+.video {
     position: absolute;
     inset: 0;
-    background: linear-gradient(
-        180deg,
-        transparent 0%,
-        rgba(255, 255, 255, 0.03) 50%,
-        transparent 100%
-    );
-    animation: scan 3s linear infinite;
-}
-
-.playButton {
-    position: relative;
-    z-index: 5;
-    color: white;
-    transition: transform 0.3s ease;
-    filter: drop-shadow(0 0 20px rgba(var(--brand-solid-strong-rgb), 0.5));
-}
-
-.playButtonLarge {
-    transition: transform 0.2s ease;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
     cursor: pointer;
+}
 
-    &:hover {
-        transform: scale(1.1);
+/* On top of the video */
+
+.badge,
+.stats,
+.shortcuts {
+    position: absolute;
+    z-index: 3;
+    font-family: var(--font-family-code);
+    font-size: 0.6875rem;
+    line-height: 1.4;
+}
+
+.badge {
+    top: 1rem;
+    right: 1rem;
+    padding: 0.375rem 0.625rem;
+    background: var(--brand-solid-medium);
+    color: var(--brand-on-solid-strong);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.liveBadge {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    white-space: pre;
+
+    &::before {
+        content: '';
+        width: 0.5rem;
+        height: 0.5rem;
+        background: currentColor;
+        animation: blink 1s infinite;
     }
 }
 
-.playOverlay {
+.stats {
+    top: 1rem;
+    left: 1rem;
+    min-width: 11rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--neutral-border-strong);
+    background: rgba(2, 2, 2, 0.85);
+    color: var(--neutral-on-background-weak);
+    pointer-events: none;
+
+    & > div {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.125rem 0;
+    }
+
+    span:last-child {
+        color: var(--brand-on-background-weak);
+    }
+}
+
+.shortcuts {
+    top: 1rem;
+    left: 50%;
+    display: flex;
+    gap: 0.75rem;
+    padding: 0.375rem 0.75rem;
+    background: rgba(2, 2, 2, 0.7);
+    color: var(--neutral-on-background-medium);
+    white-space: nowrap;
+    transform: translateX(-50%);
+    animation: appear 0.3s ease 0.5s backwards;
+}
+
+.buffering,
+.paused {
     position: absolute;
     inset: 0;
-    z-index: 4;
-    background: rgba(0, 0, 0, 0.3);
-    cursor: pointer;
-    transition: background 0.2s ease;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    background: rgba(2, 2, 2, 0.5);
+}
 
-    &:hover {
-        background: rgba(0, 0, 0, 0.5);
+.buffering {
+    color: var(--neutral-on-background-strong);
+    font-family: var(--font-family-code);
+    font-size: 0.75rem;
+    pointer-events: none;
 
-        .playButtonLarge {
-            transform: scale(1.1);
+    i {
+        animation: blink 1.2s infinite;
+
+        &:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        &:nth-child(3) {
+            animation-delay: 0.4s;
         }
     }
 }
 
-.streamInfo {
+.paused {
+    cursor: pointer;
+}
+
+/* The controls */
+
+.controls {
     position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    z-index: 5;
-    background: linear-gradient(
-        to top,
-        rgba(0, 0, 0, 0.8) 0%,
-        rgba(0, 0, 0, 0.4) 50%,
-        transparent 100%
-    );
-}
-
-.liveIndicator {
-    position: absolute;
-    top: var(--static-space-16);
-    right: var(--static-space-16);
-    z-index: 10;
-    background: #ef4444;
-    animation: pulse 2s infinite;
-}
-
-.offlineIndicator {
-    position: absolute;
-    top: var(--static-space-16);
-    right: var(--static-space-16);
-    z-index: 10;
-    background: rgba(0, 0, 0, 0.6);
-    backdrop-filter: blur(4px);
-}
-
-// HD Badge styles
-.hdBadge {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 4px 10px;
-    background: linear-gradient(135deg, var(--brand-solid-strong), var(--accent-solid-strong));
-    color: white;
-    font-size: 12px;
-    font-weight: 700;
-    border-radius: 4px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    box-shadow: 0 2px 8px rgba(var(--brand-solid-strong-rgb), 0.4);
-}
-
-.hdBadgeSmall {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 2px 6px;
-    background: linear-gradient(135deg, var(--brand-solid-strong), var(--accent-solid-strong));
-    color: white;
-    font-size: 10px;
-    font-weight: 700;
-    border-radius: 3px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-}
-
-// Stream stats overlay
-.statsOverlay {
-    position: absolute;
-    top: var(--static-space-16);
-    left: var(--static-space-16);
-    z-index: 10;
-    pointer-events: none;
-}
-
-.statsContent {
-    background: rgba(0, 0, 0, 0.85);
-    backdrop-filter: blur(8px);
-    border-radius: 8px;
-    padding: 12px 16px;
-    font-family: var(--font-code);
-    font-size: 12px;
-    color: white;
-    min-width: 160px;
-}
-
-.statRow {
+    inset: auto 0 0;
+    z-index: 2;
     display: flex;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 2px 0;
-
-    span:first-child {
-        color: rgba(255, 255, 255, 0.6);
-    }
-
-    span:last-child {
-        color: var(--accent-solid-strong);
-        font-weight: 600;
-    }
-}
-
-// Keyboard shortcuts hint
-.shortcutsHint {
-    position: absolute;
-    top: var(--static-space-16);
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 8;
-    display: flex;
-    gap: 12px;
-    background: rgba(0, 0, 0, 0.7);
-    backdrop-filter: blur(4px);
-    padding: 6px 12px;
-    border-radius: 6px;
-    font-size: 11px;
-    color: rgba(255, 255, 255, 0.7);
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 2.5rem 1rem 0.75rem;
+    background: linear-gradient(to top, rgba(2, 2, 2, 0.9), rgba(2, 2, 2, 0.6), transparent);
     opacity: 0;
-    animation: fadeIn 0.3s ease forwards;
-    animation-delay: 0.5s;
 
-    span {
-        white-space: nowrap;
-    }
-}
-
-@keyframes fadeIn {
-    to {
-        opacity: 1;
-    }
-}
-
-// Custom controls bar
-.controlsBar {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    z-index: 10;
-    background: linear-gradient(to top, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.6), transparent);
-    opacity: 0;
-    transform: translateY(100%);
-    transition: all 0.3s ease;
-    padding-top: 40px;
+    /* Hidden, they must not catch taps on the video. But they stay in place, as the browser scrolls to the one that the
+       keyboard reaches. */
+    clip-path: inset(100% 0 0);
+    transition: opacity 0.3s, clip-path 0.3s;
 }
 
 .controlsVisible {
     opacity: 1;
-    transform: translateY(0);
+    clip-path: inset(0);
 }
 
-.controlBtn {
+.control,
+.quality {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 40px;
-    height: 40px;
-    background: rgba(255, 255, 255, 0.1);
-    border: none;
-    border-radius: 8px;
-    color: white;
+    height: 2.5rem;
+    border: 1px solid var(--neutral-border-strong);
+    background: rgba(2, 2, 2, 0.6);
+    color: var(--neutral-on-background-strong);
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: border-color 0.2s, color 0.2s;
 
     &:hover {
-        background: rgba(255, 255, 255, 0.2);
-        transform: scale(1.05);
+        border-color: var(--brand-solid-medium);
+        color: var(--brand-on-background-weak);
     }
 
-    &:active {
-        transform: scale(0.95);
+    &.active {
+        border-color: var(--brand-solid-medium);
+        background: var(--brand-solid-medium);
+        color: var(--brand-on-solid-strong);
     }
 }
 
-.controlBtnActive {
-    background: var(--brand-solid-strong);
+.control {
+    width: 2.5rem;
+}
 
-    &:hover {
-        background: var(--brand-solid-strong);
+.quality {
+    padding: 0 0.75rem;
+    font-family: var(--font-family-code);
+    font-size: 0.6875rem;
+
+    & + & {
+        margin-left: -1px;
     }
 }
 
-// Volume control
-.volumeControl {
+.qualities,
+.volume {
     display: flex;
     align-items: center;
-    position: relative;
 }
 
-.volumeSliderWrapper {
+.views {
+    display: flex;
+    gap: 0.75rem;
+    margin-left: auto;
+}
+
+.sliderSpace {
+    display: flex;
+    align-items: center;
     width: 0;
     overflow: hidden;
-    transition: width 0.2s ease;
-    display: flex;
-    align-items: center;
-    margin-left: 0;
+    transition: width 0.2s, margin-left 0.2s;
+
+    &:has(:focus-visible) {
+        width: 5rem;
+        margin-left: 0.5rem;
+        overflow: visible;
+    }
 }
 
-.volumeSliderVisible {
-    width: 80px;
-    margin-left: 8px;
+.sliderVisible {
+    width: 5rem;
+    margin-left: 0.5rem;
 }
 
-.volumeSlider {
+.slider {
     width: 100%;
-    height: 4px;
-    -webkit-appearance: none;
-    appearance: none;
-    background: rgba(255, 255, 255, 0.3);
-    border-radius: 2px;
+    accent-color: var(--brand-solid-medium);
     cursor: pointer;
-
-    &::-webkit-slider-thumb {
-        -webkit-appearance: none;
-        appearance: none;
-        width: 14px;
-        height: 14px;
-        background: white;
-        border-radius: 50%;
-        cursor: pointer;
-        transition: transform 0.1s ease;
-
-        &:hover {
-            transform: scale(1.2);
-        }
-    }
-
-    &::-moz-range-thumb {
-        width: 14px;
-        height: 14px;
-        background: white;
-        border-radius: 50%;
-        cursor: pointer;
-        border: none;
-        transition: transform 0.1s ease;
-
-        &:hover {
-            transform: scale(1.2);
-        }
-    }
-
-    &::-webkit-slider-runnable-track {
-        height: 4px;
-        background: linear-gradient(to right, var(--brand-solid-strong) 0%, var(--brand-solid-strong) var(--value, 80%), rgba(255, 255, 255, 0.3) var(--value, 80%), rgba(255, 255, 255, 0.3) 100%);
-        border-radius: 2px;
-    }
-
-    &::-moz-range-track {
-        height: 4px;
-        background: rgba(255, 255, 255, 0.3);
-        border-radius: 2px;
-    }
-
-    &::-moz-range-progress {
-        background: var(--brand-solid-strong);
-        height: 4px;
-        border-radius: 2px;
-    }
 }
 
-.qualitySelector {
-    background: rgba(0, 0, 0, 0.5);
-    border-radius: 6px;
-    padding: 4px;
+/* The details */
+
+.details {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.25rem;
+    padding: 1.375rem 1.5rem;
 }
 
-.qualityBtn {
-    background: transparent;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    color: rgba(255, 255, 255, 0.7);
-    padding: 6px 12px;
-    border-radius: 4px;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s ease;
+.facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.125rem 0.75rem;
+    margin: 0;
 
-    &:hover {
-        background: rgba(255, 255, 255, 0.1);
-        color: white;
-        border-color: rgba(255, 255, 255, 0.4);
+    dt {
+        color: var(--neutral-on-background-weak);
+        font-family: var(--font-family-code);
+        font-size: 0.625rem;
+        letter-spacing: 0.1em;
+        line-height: 1.4;
+        text-transform: uppercase;
     }
-}
 
-.qualityBtnActive {
-    background: var(--brand-solid-strong);
-    border-color: var(--brand-solid-strong);
-    color: white;
+    dd {
+        margin: 0.25rem 0 0;
+        color: var(--neutral-on-background-strong);
+        font-size: 1.125rem;
+        line-height: 1.4;
 
-    &:hover {
-        background: var(--brand-solid-strong);
-        border-color: var(--brand-solid-strong);
-    }
-}
-
-.bufferingOverlay {
-    position: absolute;
-    inset: 0;
-    z-index: 5;
-    background: rgba(0, 0, 0, 0.7);
-    backdrop-filter: blur(4px);
-    pointer-events: none;
-}
-
-.spinner {
-    width: 48px;
-    height: 48px;
-    border: 3px solid rgba(255, 255, 255, 0.2);
-    border-top-color: var(--brand-solid-strong);
-    border-radius: 50%;
-    animation: spin 1s linear infinite;
-}
-
-// Contract address copy styles
-.contractAddress {
-    cursor: pointer;
-    padding: 12px 16px;
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 8px;
-    transition: all 0.2s ease;
-
-    &:hover {
-        background: rgba(255, 255, 255, 0.06);
-        border-color: var(--brand-solid-medium);
-
-        .copyBtn {
-            color: var(--brand-solid-strong);
+        &.on {
+            color: var(--brand-on-background-weak);
         }
     }
 }
 
-.copyBtn {
+.live .facts {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.address {
     display: flex;
     align-items: center;
-    justify-content: center;
+    width: 100%;
+    padding: 0.6875rem 0.75rem;
+    border: 1px solid var(--neutral-border-medium);
     background: none;
-    border: none;
-    color: rgba(255, 255, 255, 0.5);
+    color: var(--neutral-on-background-weak);
+    font-family: var(--font-family-code);
+    font-size: 0.6875rem;
+    line-height: 1.4;
     cursor: pointer;
-    padding: 4px;
-    border-radius: 4px;
-    transition: all 0.2s ease;
-    flex-shrink: 0;
+    transition: border-color 0.2s, color 0.2s;
 
     &:hover {
-        color: var(--brand-solid-strong);
-        background: rgba(255, 255, 255, 0.1);
+        border-color: var(--brand-solid-medium);
+        color: var(--brand-on-background-weak);
+    }
+
+    svg {
+        flex: none;
+        margin-left: 0.75rem;
     }
 }
 
-// Animations
-@keyframes spin {
-    to {
-        transform: rotate(360deg);
+.token {
+    flex: 1;
+    overflow: hidden;
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.copied {
+    color: var(--brand-on-background-weak);
+
+    &:not(:empty) {
+        margin-left: 0.75rem;
     }
 }
 
-.liveDot {
-    width: 8px;
-    height: 8px;
-    background: white;
-    border-radius: 50%;
-    animation: blink 1s infinite;
-}
-
-@keyframes rotate {
-    from {
-        transform: rotate(0deg);
+@media (--m) {
+    /* No room for this beside the live badge */
+    .shortcuts {
+        display: none;
     }
-    to {
-        transform: rotate(360deg);
+
+    .live .facts {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 }
 
-@keyframes scan {
-    0% {
-        transform: translateY(-100%);
+@media (--s) {
+    .panel {
+        grid-template-columns: minmax(0, 1fr);
     }
-    100% {
-        transform: translateY(100%);
-    }
-}
 
-@keyframes pulse {
-    0%, 100% {
-        opacity: 1;
-        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4);
+    .picture {
+        min-height: 13rem;
+        border-right: 0;
+        border-bottom: 1px solid var(--neutral-border-strong);
     }
-    50% {
-        opacity: 0.9;
-        box-shadow: 0 0 0 8px rgba(239, 68, 68, 0);
+
+    .badge {
+        top: 0.5rem;
+        right: 0.5rem;
+    }
+
+    .stats {
+        top: 0.5rem;
+        left: 0.5rem;
+        padding: 0.375rem 0.625rem;
+        font-size: 0.625rem;
+    }
+
+    .live .facts {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    /* The controls have their own play button, and there is no room for both. */
+    .besideControls .play {
+        display: none;
+    }
+
+    /* Two rows: the picture quality goes below the buttons. */
+    .controls {
+        gap: 0.5rem;
+        padding: 1.5rem 0.5rem 0.5rem;
+    }
+
+    .control,
+    .quality {
+        height: 2.25rem;
+    }
+
+    .views {
+        gap: 0.5rem;
+    }
+
+    .qualities {
+        order: 1;
+        width: 100%;
+    }
+
+    .quality {
+        flex: 1;
     }
 }
 
 @keyframes blink {
-    0%, 100% {
-        opacity: 1;
-    }
     50% {
         opacity: 0.3;
     }
 }
 
-// Fullscreen styles
-:fullscreen .streamWrapper,
-:-webkit-full-screen .streamWrapper {
-    width: 100vw;
-    height: 100vh;
-    border-radius: 0;
-}
-
-:fullscreen .videoPlayer,
-:-webkit-full-screen .videoPlayer {
-    border-radius: 0;
-}
-
-// Responsive adjustments
-@media (max-width: 768px) {
-    .controlsBar {
-        padding-top: 20px;
-    }
-
-    .controlBtn {
-        width: 36px;
-        height: 36px;
-    }
-
-    .qualityBtn {
-        padding: 4px 8px;
-        font-size: 11px;
-    }
-
-    .hdBadge {
-        padding: 3px 8px;
-        font-size: 10px;
-    }
-
-    .shortcutsHint {
-        display: none;
-    }
-
-    .volumeSliderVisible {
-        width: 60px;
-    }
-
-    .statsContent {
-        font-size: 10px;
-        padding: 8px 12px;
-        min-width: 140px;
+@keyframes appear {
+    from {
+        opacity: 0;
     }
 }

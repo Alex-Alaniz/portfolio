@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Personal portfolio for Ale𝕏 Alaniz / BearifiedCo — a tokenized software development agency on Solana. Built with Next.js 14 and a custom design system. Features a 24/7 pump.fun livestream embed.
+Personal portfolio for Ale𝕏 Alaniz / BearifiedCo — a tokenized software company on Solana, run by one human and 10 AI agents. Built with Next.js 14 and Once UI (kept in `src/once-ui`), recolored to match bearified.co. Features a 24/7 pump.fun livestream embed.
 
 ## Commands
 
@@ -20,39 +20,51 @@ npm run lint     # Run Next.js linting
 ### Content Management
 
 All site content is in `src/app/resources/`:
-- **config.js** - Routes, theming (orange brand + emerald accent), visual effects, `bearco` token config
+- **config.js** - Routes, Once UI theme settings, `bearco` token config
 - **content.js** - Personal info, social links (includes $BEARCO pump.fun link), page content
 - **index.ts** - Re-exports for easy importing
 
 ### Content Pages
 
-MDX files for dynamic content:
+MDX files for dynamic content. The folder decides the page:
 - Blog posts: `src/app/blog/posts/*.mdx`
-- Work projects: `src/app/work/projects/*.mdx`
+- Current work: `src/app/work/projects/*.mdx` (homepage and `/work`)
+- All other projects: `src/app/experiments/projects/*.mdx` (homepage and `/experiments`)
+
+A project's header needs `title`, `summary`, `label` and `order` (lowest first); `tags` and `link` are optional. A project with text below its header gets a page of its own, and needs `publishedAt` too. One with only a header (like Puestario) has no page: its card opens `link`, which it then must have.
+
+To move a project from Work to Experiments, move its file and add it to `movedProjects` in `next.config.mjs`, so links to its old address keep working.
 
 ### Key Components
 
+- **SplitFlap** (`src/app/components/SplitFlap.tsx`) - flip-board name on the homepage
+- **ProjectCards** (`src/app/components/ProjectCards.tsx`) and **Posts** (`src/app/blog/components/Posts.tsx`) - project and blog cards
+- **SectionHeader** (`src/app/components/SectionHeader.tsx`) - label, title and note above a section
+- **ProjectListPage** / **ProjectPage** (`src/app/components/`) - shared by the Work and Experiments pages
+- **RouteGuard** (`src/app/components/RouteGuard.tsx`) - every page wraps its content in it, so that `routes` (a page set to `false` is a 404) and `protectedRoutes` (a page that asks for a password) in config.js apply to it. It has to stay in the pages: in the layout it could only cover a page up, not keep it from being sent. `generateMetadata` asks its `isOpen` first, because a title and a summary are content too. It can't hide the texts in content.js, such as About's: the menu's script brings that file along on every page
 - **Livestream** (`src/app/components/Livestream.tsx`) - pump.fun 24/7 stream embed with token info
-- **Custom styles** (`src/app/globals.scss`) - Cyberpunk aesthetic: gradients, glow effects, animations
 
 ### Theming
 
-Theme config in `config.js` style object:
-- **theme**: dark (always)
-- **brand**: orange (BEARCO brand color)
-- **accent**: emerald (Solana green)
-- **surface**: translucent (glass morphism)
+Near-black, gray text, square corners, and orange as the only accent:
+- **src/once-ui/tokens/scheme.scss** - the colors (Once UI's "custom" palette)
+- **config.js** `style` object - turns that palette on; always dark
+- **src/app/theme.scss** - fonts, weights and the few colors Once UI has no setting for
+- **src/app/globals.scss** - page background grid, selection, scrollbar, focus, reduced motion
+
+Use the Once UI variables (`--brand-solid-medium`, `--neutral-border-medium`...) instead of new colors. The share image (`src/app/og/route.tsx`) can't read them, so it repeats a few.
 
 ### Fonts
 
-Custom font stack (no generic Inter/Roboto):
-- **Primary**: Syne (geometric display)
-- **Secondary**: DM Sans (body text)
-- **Code**: JetBrains Mono
+The same fonts as bearified.co (no generic Inter/Roboto):
+- **IBM Plex Sans**: headings and body text
+- **IBM Plex Mono**: labels, buttons and code
+- **Bebas Neue**: the flip-board only
+- None of them has the "𝕏" in the owner's name. `public/fonts/NotoSansMath-X.ttf` holds just that character.
 
 ### $BEARCO Integration
 
 Token address: `FdFUGJSzJXDCZemQbkBwYs3tZEvixyEc8cZfRqJrpump`
 - pump.fun link in social icons
 - Livestream embed on homepage
-- Token details in footer
+- Link in the footer

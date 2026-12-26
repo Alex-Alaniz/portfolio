@@ -69,3 +69,27 @@
 
     --radius-999:       999rem;
 }
+
+[data-border="square"] {
+    --radius-xs:        0px;
+    --radius-xs-nest-4: 0px;
+    --radius-xs-nest-8: 0px;
+
+    --radius-s:         0px;
+    --radius-s-nest-4:  0px;
+    --radius-s-nest-8:  0px;
+
+    --radius-m:         0px;
+    --radius-m-nest-4:  0px;
+    --radius-m-nest-8:  0px;
+
+    --radius-l:         0px;
+    --radius-l-nest-4:  0px;
+    --radius-l-nest-8:  0px;
+
+    --radius-xl:        0px;
+    --radius-xl-nest-4: 0px;
+    --radius-xl-nest-8: 0px;
+
+    --radius-999:       0px;
+}

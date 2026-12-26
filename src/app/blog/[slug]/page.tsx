@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation'
 import { CustomMDX } from '@/app/components/mdx'
+import { isOpen, RouteGuard } from '@/app/components/RouteGuard'
 import { formatDate, getPosts } from '@/app/utils'
 import { Avatar, Button, Flex, Heading, Text } from '@/once-ui/components'
 
@@ -10,6 +11,9 @@ interface BlogParams {
         slug: string;
     };
 }
+
+// Only the addresses listed below exist. Anything else is a 404.
+export const dynamicParams = false;
 
 export async function generateStaticParams() {
 	let posts = getPosts(['src', 'app', 'blog', 'posts'])
@@ -22,7 +26,7 @@ export async function generateStaticParams() {
 export function generateMetadata({ params }: BlogParams) {
 	let post = getPosts(['src', 'app', 'blog', 'posts']).find((post) => post.slug === params.slug)
 
-	if (!post) {
+	if (!post || !isOpen(`/blog/${post.slug}`)) {
 		return
 	}
 
@@ -60,7 +64,15 @@ export function generateMetadata({ params }: BlogParams) {
 		};
 	}
 	
-export default function Blog({ params }: BlogParams) {
+export default function Page({ params }: BlogParams) {
+	return (
+		<RouteGuard path={`/blog/${params.slug}`}>
+			<Blog params={params}/>
+		</RouteGuard>
+	);
+}
+
+function Blog({ params }: BlogParams) {
 	let post = getPosts(['src', 'app', 'blog', 'posts']).find((post) => post.slug === params.slug)
 
 	if (!post) {

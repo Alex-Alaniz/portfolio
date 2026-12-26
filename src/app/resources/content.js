@@ -1,5 +1,3 @@
-import { InlineCode } from "@/once-ui/components";
-
 const person = {
     firstName: 'Ale𝕏',
     lastName:  'Alaniz',
@@ -15,7 +13,7 @@ const person = {
 const newsletter = {
     display: true,
     title: <>Join the $BEARCO Movement</>,
-    description: <>Get updates on BearifiedCo products, the 39-agent AI org, agentic payments, and the future of community-driven software.</>
+    description: <>Get updates on Storefront, Puestario and the 10 AI agents helping to build them.</>
 }
 
 const social = [
@@ -49,15 +47,21 @@ const social = [
 const home = {
     label: 'Home',
     title: `${person.name} | BearifiedCo`,
-    description: `Founder of BearifiedCo — Building agentic payments and running a 39-agent AI organization.`,
-    headline: <>Agentic Payments &<br/>a 39-Agent AI Org</>,
-    subline: <>Founder at <InlineCode>BearifiedCo</InlineCode> — running a 39-agent AI organization on a single Mac mini M4 Pro. Building agentic payments, tokenized software, and 5 live products across AI, mobile, and Web3. Tokenized on Solana via $BEARCO with a 24/7 livestream on pump.fun.</>
+    description: `Founder of BearifiedCo. One human and 10 AI agents, building Storefront and Puestario in public.`,
+    headline: <>One human. 10 agents. <br/><span>Building in public.</span></>,
+    subline: <>I'm the founder of BearifiedCo. Right now we're building <strong>Storefront</strong>, a window sign that keeps a shop's hours live, and <strong>Puestario</strong>, AI agents set up for your business.</>
+}
+
+const livestream = {
+    kicker: 'Live',
+    title: '24/7 livestream',
+    note: 'Watch BearifiedCo being built in real time.'
 }
 
 const about = {
     label: 'About',
     title: 'About Ale𝕏',
-    description: `Meet ${person.name}, ${person.role} — building agentic payments and running a 39-agent AI org`,
+    description: `Meet ${person.name}, ${person.role}: one human and 10 AI agents, building software in public.`,
     tableOfContent: {
         display: true,
         subItems: true
@@ -72,30 +76,43 @@ const about = {
     intro: {
         display: true,
         title: 'The Vision',
-        description: <>Founder and CEO of BearifiedCo — a tokenized software company running a 39-agent autonomous AI organization on a single Mac mini M4 Pro. Zero human employees, shipping daily. I believe the future belongs to AI-native companies where autonomous agents build, sell, and grow products around the clock. The company is tokenized on Solana via $BEARCO on pump.fun with a 24/7 livestream showing every line of code being written.</>
+        description: <>Founder and CEO of BearifiedCo, a tokenized software company run by one human and 10 AI agents. I set the direction, pick what gets built and check the evidence before anything ships. I believe the future belongs to AI-native companies where autonomous agents build, sell, and grow products around the clock. The company is tokenized on Solana via $BEARCO on pump.fun, with a 24/7 livestream showing every line of code being written.</>
     },
     work: {
         display: true,
         title: 'Ventures & Products',
         experiences: [
             {
-                company: 'BearifiedCo — AI Organization',
+                company: 'BearifiedCo',
                 timeframe: '2024 - Present',
-                role: 'CEO — 39-Agent AI Org',
+                role: 'Founder & CEO',
                 achievements: [
-                    <>Built and run a 39-agent autonomous AI organization: 15 OpenClaw agents (engineering, sales, marketing, community) + 24 Notion AI agents (admin, ops, HR, finance) on a single Mac mini M4 Pro.</>,
-                    <>AI CTO (Claude Opus) manages the full engineering org: Head of Engineering, 5 Lead Engineers, Chief of Staff, CGO, Sales Lead, Marketing Lead, and Community Bot — all operating 24/7.</>,
-                    <>Built on OpenClaw, the open-source AI assistant platform. Contributed upstream PRs and run a custom instance powering the entire agent org with Mission Control dashboard.</>,
+                    <>I run the company with 10 AI agents. I set the direction and make the calls that affect clients, money and the public.</>,
+                    <>Claude is the CTO. It splits up the building and checks what comes back from five engineers: Claude Code, Codex, Antigravity, Grok Build and Muse Spark.</>,
+                    <>The Storefront Lead, Chief of Staff, Growth Officer and Bearified Bot run on OpenClaw, the open-source AI assistant platform. I've contributed to it upstream.</>,
                     <>Tokenized the company on Solana via $BEARCO on pump.fun with a 24/7 coding livestream — the first AI-native software company built entirely in public.</>
                 ],
-                images: [
-                    {
-                        src: '/images/org-chart.png',
-                        alt: 'Bearified AI Organization Chart — 39 Agents',
-                        width: 16,
-                        height: 8
-                    }
-                ]
+                images: []
+            },
+            {
+                company: 'Storefront',
+                timeframe: '2025 - Present',
+                role: 'Connected Window Sign & iPhone Apps',
+                achievements: [
+                    <>A connected Open / Closed sign for a shop's window that keeps the shop's hours live.</>,
+                    <>Companion iPhone apps: one for owners to manage those hours, and one for everyone else to discover shops nearby.</>
+                ],
+                images: []
+            },
+            {
+                company: 'Puestario',
+                timeframe: 'Now',
+                role: 'AI Agents for Businesses',
+                achievements: [
+                    <>AI agents built into your business, from setup to monthly support, in English and Spanish.</>,
+                    <>They follow up with customers, organize files and draft reports for your approval.</>
+                ],
+                images: []
             },
             {
                 company: 'Bearo',
@@ -113,8 +130,8 @@ const about = {
                 timeframe: '2024 - Present',
                 role: '24/7 AI Assistant SaaS',
                 achievements: [
-                    <>OpenClaws.biz — a $29/mo 24/7 AI assistant service powered by OpenClaw with multi-channel support (Telegram, Discord, Slack, WhatsApp, iMessage).</>,
-                    <>Autonomous customer support, sales outreach, and task execution running on the same infrastructure as the internal agent org.</>
+                    <>OpenClaws.biz — a $29/mo 24/7 AI assistant service powered by OpenClaw, on Telegram, Discord and WhatsApp.</>,
+                    <>Works with 1,000+ tools, remembers what you've told it, and runs on your own API keys or managed access.</>
                 ],
                 images: []
             },
@@ -123,18 +140,17 @@ const about = {
                 timeframe: '2024 - Present',
                 role: 'AI Agent Platform',
                 achievements: [
-                    <>BearCrawl.ai — an AI agent platform with 5 tiers (Cub to Polar Bear) offering BYOAuth agent deployment for businesses.</>,
+                    <>BearCrawl.ai — an AI agent platform with five plans, from Cub for first steps to Apex for unlimited agents.</>,
                     <>Built with Next.js. Designed for organizations to deploy and manage their own autonomous AI agents at scale.</>
                 ],
                 images: []
             },
             {
-                company: 'Chimpanion & Storefront',
+                company: 'Chimpanion',
                 timeframe: '2025 - Present',
-                role: 'Mobile Products',
+                role: 'Mobile Product',
                 achievements: [
-                    <>Chimpanion — AI companion app live on the App Store. Native Swift iOS providing market analysis and trading insights.</>,
-                    <>Storefront — B2B/B2C mobile commerce platform. Native SwiftUI apps with Swift Package architecture for business and consumer use cases.</>
+                    <>Chimpanion — AI companion app live on the App Store. Native Swift iOS providing market analysis and trading insights.</>
                 ],
                 images: []
             },
@@ -166,7 +182,7 @@ const about = {
         institutions: [
             {
                 name: 'AI-Native Organization',
-                description: <>39 autonomous agents. Zero human employees. The future of companies is AI-native: agents that build, sell, and grow products 24/7 on a single machine.</>,
+                description: <>One human, infinite leverage. One builder with the right AI agents can outperform a traditional team at a fraction of the cost. The future of companies is AI-native: agents that build, sell, and grow products 24/7.</>,
             },
             {
                 name: 'Building in Public',
@@ -180,39 +196,18 @@ const about = {
         skills: [
             {
                 title: 'AI Agent Infrastructure',
-                description: <>Running 39 autonomous agents on OpenClaw (open-source AI assistant platform). Claude Opus as CTO, Sonnet for leads, Haiku for support. Custom orchestration with launchd, tmux, heartbeat scripts, and Mission Control dashboard.</>,
-                images: [
-                    {
-                        src: '/images/projects/project-01/cover-02.jpg',
-                        alt: 'AI Agent Infrastructure',
-                        width: 16,
-                        height: 9
-                    }
-                ]
+                description: <>Claude as CTO, five AI engineers from five companies, and four more agents on OpenClaw, the open-source AI assistant platform. Custom orchestration with launchd, tmux, heartbeat scripts, and a Mission Control dashboard.</>,
+                images: []
             },
             {
                 title: 'Agentic Payments & Web3',
                 description: <>Building payment infrastructure for AI agents. Solana, thirdweb, multi-chain support. $BEARCO token on pump.fun. P2P payments via Bearo with stablecoin support across EVM chains.</>,
-                images: [
-                    {
-                        src: '/images/projects/project-01/cover-03.jpg',
-                        alt: 'Agentic Payments',
-                        width: 16,
-                        height: 9
-                    }
-                ]
+                images: []
             },
             {
                 title: 'Full-Stack & Mobile',
                 description: <>TypeScript, React, Next.js, SolidJS for web. Swift and SwiftUI for native iOS. React Native and Expo for cross-platform. Supabase, Docker, Vercel for infrastructure.</>,
-                images: [
-                    {
-                        src: '/images/projects/project-01/cover-04.jpg',
-                        alt: 'Full Stack & Mobile',
-                        width: 16,
-                        height: 9
-                    }
-                ]
+                images: []
             }
         ]
     }
@@ -220,14 +215,26 @@ const about = {
 
 const blog = {
     label: 'Blog',
+    kicker: 'Writing',
     title: 'Building in Public',
+    note: 'Notes on AI agents, tokens and building software.',
     description: `Thoughts on AI organizations, agentic payments, tokenization, and building the future of software`
 }
 
 const work = {
     label: 'Work',
-    title: 'Products & Ventures',
-    description: `5 live products built by a 39-agent AI organization`
+    kicker: 'Now building',
+    title: 'Current work',
+    note: `What I'm working on right now.`,
+    description: `What I'm working on right now: Storefront, a window sign that keeps a shop's hours live, and Puestario, AI agents set up for your business.`
+}
+
+const experiments = {
+    label: 'Experiments',
+    kicker: 'Everything else',
+    title: 'Experiments',
+    note: `Projects I've built and tried along the way.`,
+    description: `Projects I've built and tried along the way, from payments for AI agents to an iOS app for crypto markets.`
 }
 
 const gallery = {
@@ -252,4 +259,4 @@ const gallery = {
     ]
 }
 
-export { person, social, newsletter, home, about, blog, work, gallery };
+export { person, social, newsletter, home, livestream, about, blog, work, experiments, gallery };

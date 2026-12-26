@@ -1,147 +1,38 @@
-import { notFound } from 'next/navigation'
-import { CustomMDX } from '@/app/components/mdx'
-import { formatDate, getPosts } from '@/app/utils'
-import { AvatarGroup, Button, Flex, Heading, SmartImage, Text } from '@/once-ui/components'
-import { baseURL, person } from '@/app/resources';
+import { notFound } from 'next/navigation';
 
-interface WorkParams {
-    params: {
-        slug: string;
-    };
+import { findProject, ProjectPage, projectMetadata } from '@/app/components/ProjectPage';
+import { RouteGuard } from '@/app/components/RouteGuard';
+import { getProjects } from '@/app/utils';
+
+interface ProjectParams {
+	params: {
+		slug: string;
+	};
 }
 
-export async function generateStaticParams() {
-	let posts = getPosts(['src', 'app', 'work', 'projects']);
+// Only the addresses listed below exist. Anything else is a 404.
+export const dynamicParams = false;
 
-	return posts.map((post) => ({
-		slug: post.slug,
-	}))
+export function generateStaticParams() {
+	return getProjects('work')
+		.filter((project) => project.hasPage)
+		.map((project) => ({ slug: project.slug }));
 }
 
-export function generateMetadata({ params }: WorkParams) {
-	let post = getPosts(['src', 'app', 'work', 'projects']).find((post) => post.slug === params.slug)
-	
-	if (!post) {
-		return
-	}
-
-	let {
-		title,
-		publishedAt: publishedTime,
-		summary: description,
-		images,
-		team,
-	} = post.metadata
-	const ogImage = `${baseURL}${person.avatar}`;
-
-	return {
-		title,
-		description,
-		images,
-		team,
-		openGraph: {
-			title,
-			description,
-			type: 'article',
-			publishedTime,
-			url: `${baseURL}/work/${post.slug}`,
-			images: [
-				{
-					url: ogImage,
-					alt: title,
-				},
-			],
-		},
-		twitter: {
-			card: 'summary_large_image',
-			title,
-			description,
-			images: [ogImage],
-		},
-	}
+export function generateMetadata({ params }: ProjectParams) {
+	return projectMetadata('work', params.slug);
 }
 
-export default function Project({ params }: WorkParams) {
-	let post = getPosts(['src', 'app', 'work', 'projects']).find((post) => post.slug === params.slug)
+export default function Page({ params }: ProjectParams) {
+	const project = findProject('work', params.slug);
 
-	if (!post) {
-		notFound()
+	if (!project) {
+		notFound();
 	}
-
-	const avatars = post.metadata.team?.map((person) => ({
-        src: person.avatar,
-    })) || [];
 
 	return (
-		<Flex as="section"
-			fillWidth maxWidth="m"
-			direction="column" alignItems="center"
-			gap="l">
-			<script
-				type="application/ld+json"
-				suppressHydrationWarning
-				dangerouslySetInnerHTML={{
-					__html: JSON.stringify({
-						'@context': 'https://schema.org',
-						'@type': 'BlogPosting',
-						headline: post.metadata.title,
-						datePublished: post.metadata.publishedAt,
-						dateModified: post.metadata.publishedAt,
-						description: post.metadata.summary,
-						image: post.metadata.image
-							? `${baseURL}${post.metadata.image}`
-							: `${baseURL}/og?title=${encodeURIComponent(post.metadata.title)}`,
-							url: `${baseURL}/work/${post.slug}`,
-						author: {
-							'@type': 'Person',
-							name: person.name,
-						},
-					}),
-				}}
-			/>
-			<Flex
-				fillWidth maxWidth="xs" gap="16"
-				direction="column">
-				<Button
-					href="/work"
-					variant="tertiary"
-					size="s"
-					prefixIcon="chevronLeft">
-					Projects
-				</Button>
-				<Heading
-					variant="display-strong-s">
-					{post.metadata.title}
-				</Heading>
-			</Flex>
-			{post.metadata.images.length > 0 && (
-				<SmartImage
-					aspectRatio="16 / 9"
-					radius="m"
-					alt="image"
-					src={post.metadata.images[0]}/>
-			)}
-			<Flex style={{margin: 'auto'}}
-				as="article"
-				maxWidth="xs" fillWidth
-				direction="column">
-				<Flex
-					gap="12" marginBottom="24"
-					alignItems="center">
-					{ post.metadata.team && (
-						<AvatarGroup
-							reverseOrder
-							avatars={avatars}
-							size="m"/>
-					)}
-					<Text
-						variant="body-default-s"
-						onBackground="neutral-weak">
-						{formatDate(post.metadata.publishedAt)}
-					</Text>
-				</Flex>
-				<CustomMDX source={post.content} />
-			</Flex>
-		</Flex>
-	)
+		<RouteGuard path={project.href}>
+			<ProjectPage project={project} section="work"/>
+		</RouteGuard>
+	);
 }

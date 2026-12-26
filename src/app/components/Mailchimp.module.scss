@@ -1,0 +1,24 @@
+/* A softer version of the light on the current work cards */
+.panel {
+    border: 1px solid var(--brand-alpha-medium);
+    background: var(--brand-background-weak);
+}
+
+.title {
+    font-family: var(--font-family-heading);
+    font-size: 1.75rem;
+    font-weight: var(--font-weight-normal);
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+}
+
+.description {
+    color: var(--neutral-on-background-weak);
+    font-family: var(--font-family-code);
+    font-size: 0.75rem;
+    line-height: 1.7;
+}
+
+.form {
+    width: 100%;
+}

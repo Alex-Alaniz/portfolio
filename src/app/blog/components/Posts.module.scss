@@ -1,17 +1,114 @@
-.hover {
-    transition: var(--transition-property) var(--transition-duration-micro-medium) var(--transition-timing-function);
+/* bearified.co's update cards: a numbered page with a folded corner. */
 
-    &:hover {
-        transform: translateX(var(--static-space-8));
+.card {
+    position: relative;
+    padding: 2rem;
+    border: 1px solid var(--neutral-border-medium);
+    background: var(--surface-background);
+    transition: transform 0.5s ease-out, box-shadow 0.3s;
 
-        .indicator {
-            transform: rotate(0);
+    /* The fold, and the page behind the corner it leaves open */
+    &::after {
+        content: '';
+        position: absolute;
+        right: -1px;
+        bottom: -1px;
+        width: 1.5rem;
+        height: 1.5rem;
+        background: linear-gradient(135deg, var(--neutral-background-strong) 50%, var(--neutral-background-weak) 50%);
+    }
+
+    &:hover,
+    &:focus-within {
+        box-shadow: 0.25rem 0.25rem 0 var(--brand-alpha-weak);
+
+        .title {
+            color: var(--brand-on-background-weak);
+        }
+
+        .divider {
+            width: 100%;
         }
     }
 }
 
-.indicator {
-    transform: rotate(-90deg);
-    left: -2rem;
-    transition: var(--transition-property) var(--transition-duration-micro-medium) var(--transition-timing-function);
+.meta {
+    color: var(--neutral-on-background-weak);
+    font-family: var(--font-family-code);
+    font-size: 0.625rem;
+
+    span {
+        letter-spacing: 0.3em;
+        text-transform: uppercase;
+    }
+}
+
+.title {
+    margin-bottom: 1rem;
+    font-family: var(--font-family-heading);
+    font-size: 1.75rem;
+    font-weight: var(--font-weight-normal);
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    text-wrap: balance;
+    transition: color 0.3s;
+}
+
+.link {
+    color: inherit;
+
+    /* The title turns orange instead. */
+    &:hover {
+        text-decoration: none;
+    }
+
+    /* Stretch the link over the whole card, so clicking anywhere opens it. */
+    &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+    }
+
+    &:focus-visible {
+        outline: none;
+
+        &::after {
+            outline: 1px solid var(--brand-solid-medium);
+            outline-offset: 3px;
+        }
+    }
+}
+
+.divider {
+    width: 3rem;
+    height: 1px;
+    margin-bottom: 1.5rem;
+    background: var(--brand-solid-medium);
+    opacity: 0.6;
+    transition: width 0.5s;
+}
+
+.summary {
+    color: var(--neutral-on-background-weak);
+    font-family: var(--font-family-code);
+    font-size: 0.75rem;
+    line-height: 1.65;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .card:hover {
+        transform: translateY(-0.5rem);
+
+        /* Keep the pointer on the card when it lifts, or it would drop back and flicker. */
+        .link::after {
+            bottom: -0.5rem;
+        }
+    }
+}
+
+@media (--s) {
+    .card {
+        padding: 1.5rem;
+    }
 }
