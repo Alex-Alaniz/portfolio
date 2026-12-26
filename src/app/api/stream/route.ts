@@ -112,7 +112,8 @@ async function fetchMarketCap(signal: AbortSignal): Promise<number | undefined> 
         const [largest] = pairs
             .filter((pair: any) => pair.baseToken?.address === BEARCO_TOKEN && pair.marketCap)
             .sort((a: any, b: any) => (b.liquidity?.usd ?? 0) - (a.liquidity?.usd ?? 0));
-        return largest?.marketCap;
+        if (!largest) throw new Error(`no market cap in the ${pairs.length} places it knows`);
+        return largest.marketCap;
     } catch (error) {
         console.error(`No usable answer from ${DEXSCREENER}:`, error);
     }
