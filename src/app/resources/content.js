@@ -53,9 +53,11 @@ const home = {
 }
 
 const livestream = {
-    kicker: 'Live',
-    title: '24/7 livestream',
-    note: 'Watch BearifiedCo being built in real time.'
+    kicker: 'On pump.fun',
+    title: 'Livestream',
+    note: `When we're live, you can watch BearifiedCo being built in real time.`,
+    offline: `We're not streaming right now, but we plan to come back.`,
+    unknown: `We couldn't check whether the stream is on. Have a look on pump.fun.`
 }
 
 const about = {

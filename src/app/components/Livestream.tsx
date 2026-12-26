@@ -4,21 +4,20 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 import Hls from 'hls.js';
 import classNames from 'classnames';
 import { Flex, Button } from '@/once-ui/components';
-import { bearco } from '@/app/resources';
+import { bearco, livestream } from '@/app/resources';
 import styles from './Livestream.module.scss';
 
 interface StreamData {
-    isLive: boolean;
+    isLive: boolean | null; // null: not known
     hlsPlaybackUrl?: string;
     hlsPlaybackUrlHigh?: string;
     hlsPlaybackUrlMedium?: string;
     hlsPlaybackUrlLow?: string;
     viewerCount?: number;
-    streamerName?: string;
     streamTitle?: string;
     thumbnail?: string;
     marketCap?: number;
-    source?: 'livepeer' | 'pumpfun' | 'none' | 'error';
+    source?: 'livepeer' | 'pumpfun';
     isHD?: boolean;
 }
 
@@ -55,7 +54,7 @@ export const Livestream = () => {
     const hlsRef = useRef<Hls | null>(null);
     const containerRef = useRef<HTMLDivElement>(null);
     const pointerIdle = useRef(false); // The page moves under the pointer, by the keys or a finger
-    const [streamData, setStreamData] = useState<StreamData>({ isLive: false });
+    const [streamData, setStreamData] = useState<StreamData>({ isLive: null });
     const [isLoading, setIsLoading] = useState(true);
     const [quality, setQuality] = useState<QualityLevel>('auto');
     const [isBuffering, setIsBuffering] = useState(false);
@@ -68,6 +67,7 @@ export const Livestream = () => {
     const [copied, setCopied] = useState(false);
     const [isPlaying, setIsPlaying] = useState(false);
     const [isPiP, setIsPiP] = useState(false);
+    const [playerRun, setPlayerRun] = useState(0); // Counts up when the player has to start over
     const [streamStats, setStreamStats] = useState<StreamStats>({
         bitrate: 0,
         resolution: '--',
@@ -89,34 +89,26 @@ export const Livestream = () => {
 
             const data = await response.json();
 
-            if (data.isLive && (data.playlistUrl || data.playlistUrlHigh)) {
+            if (data.isLive === null) {
+                // Nobody could tell. What we knew stays, so that one missed answer doesn't take a video away.
+                setStreamData((known) => ({ ...known, marketCap: data.marketCap ?? known.marketCap }));
+            } else {
                 setStreamData({
-                    isLive: true,
+                    isLive: data.isLive,
                     hlsPlaybackUrl: data.playlistUrl,
                     hlsPlaybackUrlHigh: data.playlistUrlHigh,
                     hlsPlaybackUrlMedium: data.playlistUrlMedium,
                     hlsPlaybackUrlLow: data.playlistUrlLow,
                     viewerCount: data.viewerCount,
-                    streamerName: data.name || '$BEARCO',
                     streamTitle: data.streamTitle,
                     thumbnail: data.thumbnail,
                     marketCap: data.marketCap,
                     source: data.source,
                     isHD: data.isHD,
                 });
-            } else {
-                setStreamData({
-                    isLive: data.isLive || false,
-                    thumbnail: data.thumbnail,
-                    streamerName: data.name || '$BEARCO',
-                    marketCap: data.marketCap,
-                    source: data.source,
-                    isHD: false,
-                });
             }
         } catch (err) {
             console.log('Stream fetch error:', err);
-            setStreamData({ isLive: false });
         } finally {
             setIsLoading(false);
         }
@@ -395,15 +387,19 @@ export const Livestream = () => {
         return () => window.removeEventListener('keydown', handleKeyDown);
     }, [isMuted, volume, keyboardFocus]);
 
+    const playbackUrl = getPlaybackUrl();
+
     // Initialize HLS player when stream is live
     useEffect(() => {
-        const playbackUrl = getPlaybackUrl();
-
         if (!streamData.isLive || !playbackUrl || !videoRef.current) {
             return;
         }
 
         const video = videoRef.current;
+        let restart: NodeJS.Timeout | undefined;
+        const startOver = () => {
+            restart ??= setTimeout(() => setPlayerRun((run) => run + 1), 5000);
+        };
 
         if (Hls.isSupported()) {
             const hls = new Hls({
@@ -471,7 +467,9 @@ export const Livestream = () => {
                     switch (data.type) {
                         case Hls.ErrorTypes.NETWORK_ERROR:
                             console.log('Network error, attempting recovery...');
-                            hls.startLoad();
+                            // Without a first playlist there is nothing to go on with
+                            if (hls.levels.length) hls.startLoad();
+                            else startOver();
                             break;
                         case Hls.ErrorTypes.MEDIA_ERROR:
                             console.log('Media error, attempting recovery...');
@@ -480,6 +478,7 @@ export const Livestream = () => {
                         default:
                             console.log('Fatal error, destroying and reloading...');
                             hls.destroy();
+                            startOver();
                             break;
                     }
                 } else if (data.details === Hls.ErrorDetails.BUFFER_STALLED_ERROR) {
@@ -507,6 +506,7 @@ export const Livestream = () => {
             video.addEventListener('loadedmetadata', () => {
                 video.play().then(() => setIsPlaying(true)).catch(() => setIsPlaying(false));
             });
+            video.addEventListener('error', startOver);
         }
 
         const handleWaiting = () => setIsBuffering(true);
@@ -527,6 +527,8 @@ export const Livestream = () => {
         video.addEventListener('enterpictureinpicture', handleEnterPiP);
 
         return () => {
+            clearTimeout(restart);
+            video.removeEventListener('error', startOver);
             video.removeEventListener('waiting', handleWaiting);
             video.removeEventListener('playing', handlePlaying);
             video.removeEventListener('canplay', handleCanPlay);
@@ -541,7 +543,7 @@ export const Livestream = () => {
                 clearInterval(statsIntervalRef.current);
             }
         };
-    }, [streamData.isLive, streamData.isHD, getPlaybackUrl, quality, updateStats]);
+    }, [streamData.isLive, playbackUrl, playerRun, updateStats]);
 
     // Poll for stream updates
     useEffect(() => {
@@ -559,8 +561,6 @@ export const Livestream = () => {
         };
     }, []);
 
-    const playbackUrl = getPlaybackUrl();
-
     // The shape of the volume icon, based on the level. The icon itself has to stay the same element: the player
     // redraws every second, and replacing the icon under a pressed mouse button would lose the click.
     const volumeIcon = isMuted || volume === 0
@@ -569,12 +569,16 @@ export const Livestream = () => {
         ? 'M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z'
         : 'M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z';
 
-    const playSquare = (
-        <span className={styles.play}>
-            <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
-                <path d="M4 2l15 9-15 9z" fill="currentColor"/>
-            </svg>
-        </span>
+    const playIcon = (
+        <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+            <path d="M4 2l15 9-15 9z" fill="currentColor"/>
+        </svg>
+    );
+
+    const liveBadge = (
+        <div className={classNames(styles.badge, styles.liveBadge)}>
+            {['LIVE', streamData.isHD && 'HD', streamData.viewerCount && `${streamData.viewerCount} watching`].filter(Boolean).join(' • ')}
+        </div>
     );
 
     const showsVideo = streamData.isLive && playbackUrl;
@@ -662,14 +666,11 @@ export const Livestream = () => {
                                 <div
                                     className={classNames(styles.paused, controlsShown && styles.besideControls)}
                                     onClick={() => videoRef.current?.play()}>
-                                    {playSquare}
+                                    <span className={styles.play}>{playIcon}</span>
                                 </div>
                             )}
 
-                            {/* Live Indicator with HD badge */}
-                            <div className={classNames(styles.badge, styles.liveBadge)}>
-                                LIVE {streamData.isHD && '• HD'} {streamData.viewerCount ? `• ${streamData.viewerCount} watching` : ''}
-                            </div>
+                            {liveBadge}
 
                             {/* Keyboard Shortcuts Hint */}
                             {controlsShown && (
@@ -778,22 +779,25 @@ export const Livestream = () => {
                                 </div>
                             </div>
                         </>
-                    ) : (
-                        // Offline Placeholder
+                    ) : streamData.isLive ? (
+                        // pump.fun gives other sites no video, so this leads there
                         <a
                             href={bearco.pumpFunUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            aria-label="Watch $BEARCO on pump.fun (opens in a new tab)"
+                            aria-label="Watch on pump.fun (opens in a new tab)"
                             className={styles.streamLink}>
                             {streamData.thumbnail && (
                                 <img src={streamData.thumbnail} alt="" className={styles.thumbnail}/>
                             )}
-                            {playSquare}
-                            {streamData.isLive && (
-                                <span className={styles.badge}>Loading stream...</span>
-                            )}
+                            <span className={classNames(styles.play, styles.watch)}>{playIcon} Watch on pump.fun</span>
+                            {liveBadge}
                         </a>
+                    ) : !isLoading && (
+                        <div className={styles.notice}>
+                            <span>{streamData.isLive === null ? 'Status unknown' : 'Off air'}</span>
+                            <p>{streamData.isLive === null ? livestream.unknown : livestream.offline}</p>
+                        </div>
                     )}
                 </div>
 
@@ -815,7 +819,7 @@ export const Livestream = () => {
                         <div>
                             <dt>Status</dt>
                             <dd className={classNames(streamData.isLive && styles.on)}>
-                                {isLoading ? '...' : streamData.isLive ? 'LIVE' : 'Offline'}
+                                {isLoading ? '...' : streamData.isLive === null ? '--' : streamData.isLive ? 'LIVE' : 'Offline'}
                                 {streamData.isHD && streamData.isLive && ' HD'}
                             </dd>
                         </div>
@@ -823,7 +827,7 @@ export const Livestream = () => {
                             <dt>Market cap</dt>
                             <dd>{formatMarketCap(streamData.marketCap)}</dd>
                         </div>
-                        {streamData.isLive && streamData.viewerCount !== undefined && (
+                        {streamData.isLive && typeof streamData.viewerCount === 'number' && (
                             <div>
                                 <dt>Viewers</dt>
                                 <dd>{streamData.viewerCount}</dd>
@@ -855,7 +859,7 @@ export const Livestream = () => {
                     href={bearco.pumpFunUrl}
                     variant="primary"
                     suffixIcon="arrowUpRight">
-                    {streamData.isLive ? 'Open in pump.fun' : 'Watch on pump.fun'}
+                    {streamData.isLive ? 'Watch on pump.fun' : 'Open on pump.fun'}
                 </Button>
                 <Button
                     href={`https://solscan.io/token/${bearco.tokenAddress}`}
