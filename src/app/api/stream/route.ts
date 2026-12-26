@@ -91,11 +91,15 @@ async function fetchPumpFunStream(signal: AbortSignal): Promise<Stream> {
             const ourStream = coins.find((coin: any) => coin.mint === BEARCO_TOKEN);
 
             if (ourStream) {
-                return {
-                    isLive: true,
+                // A stream that has only just begun, or broken off, is listed with the video of the one before
+                const video = ourStream.playlist_status === 'ENDED' ? {} : {
                     playlistUrl: ourStream.playlist_url,
                     playlistUrlHigh: ourStream.playlist_url_high,
                     playlistUrlLow: ourStream.playlist_url_low,
+                };
+                return {
+                    ...video,
+                    isLive: true,
                     viewerCount: ourStream.num_participants,
                     streamTitle: ourStream.livestream_title,
                     thumbnail: ourStream.thumbnail,
