@@ -33,6 +33,7 @@ interface Stream {
     marketCap?: number;
     source?: 'livepeer' | 'pumpfun';
     isHD?: boolean;
+    videoUnknown?: boolean; // We're live on pump.fun, but Livepeer didn't say whether our own video is on too
 }
 
 async function ask(url: string, init: RequestInit) {
@@ -154,8 +155,8 @@ export async function GET() {
     let stream = pumpFun;
     if (livepeer.isLive) {
         stream = { ...pumpFun, ...livepeer };
-    } else if (livepeer.isLive === null && !pumpFun.isLive) {
-        stream = livepeer;
+    } else if (livepeer.isLive === null) {
+        stream = pumpFun.isLive ? { ...pumpFun, videoUnknown: true } : livepeer;
     }
 
     return NextResponse.json({ ...stream, marketCap: marketCap ?? stream.marketCap }, {

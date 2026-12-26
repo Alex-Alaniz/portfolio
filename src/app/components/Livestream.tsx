@@ -19,6 +19,7 @@ interface StreamData {
     marketCap?: number;
     source?: 'livepeer' | 'pumpfun';
     isHD?: boolean;
+    kept?: number; // How many answers in a row said nothing that could replace this
 }
 
 interface StreamStats {
@@ -80,6 +81,7 @@ export const Livestream = () => {
 
     // Fetch stream data from our API route
     const fetchStreamData = useCallback(async () => {
+        let data: any = { isLive: null };
         try {
             const response = await fetch('/api/stream');
 
@@ -87,32 +89,40 @@ export const Livestream = () => {
                 throw new Error('Failed to fetch stream data');
             }
 
-            const data = await response.json();
-
-            setStreamData((known) => {
-                // An answer can lack something. What we knew stays then, so that it doesn't take a video away.
-                const marketCap = data.marketCap ?? known.marketCap;
-                if (data.isLive === null) return { ...known, marketCap };
-
-                return {
-                    isLive: data.isLive,
-                    hlsPlaybackUrl: data.playlistUrl,
-                    hlsPlaybackUrlHigh: data.playlistUrlHigh,
-                    hlsPlaybackUrlMedium: data.playlistUrlMedium,
-                    hlsPlaybackUrlLow: data.playlistUrlLow,
-                    viewerCount: data.viewerCount,
-                    streamTitle: data.streamTitle,
-                    thumbnail: data.thumbnail,
-                    marketCap,
-                    source: data.source,
-                    isHD: data.isHD,
-                };
-            });
+            data = await response.json();
         } catch (err) {
             console.log('Stream fetch error:', err);
-        } finally {
-            setIsLoading(false);
         }
+
+        const video = videoRef.current;
+        const plays = video && !video.paused && video.readyState > 2;
+
+        setStreamData((known) => {
+            const marketCap = data.marketCap ?? known.marketCap;
+
+            // An answer can say nothing about the stream, or about the video we have. What we knew stays then, so that one
+            // missed answer doesn't take a video away. After three in a row, only a video that still plays proves it right.
+            const kept = (known.kept ?? 0) + 1;
+            const saysNothing = data.isLive === null || (data.videoUnknown && known.hlsPlaybackUrl);
+            if (saysNothing && (kept <= 3 || plays)) {
+                return { ...known, kept, marketCap, viewerCount: data.viewerCount ?? known.viewerCount };
+            }
+
+            return {
+                isLive: data.isLive,
+                hlsPlaybackUrl: data.playlistUrl,
+                hlsPlaybackUrlHigh: data.playlistUrlHigh,
+                hlsPlaybackUrlMedium: data.playlistUrlMedium,
+                hlsPlaybackUrlLow: data.playlistUrlLow,
+                viewerCount: data.viewerCount,
+                streamTitle: data.streamTitle,
+                thumbnail: data.thumbnail,
+                marketCap,
+                source: data.source,
+                isHD: data.isHD,
+            };
+        });
+        setIsLoading(false);
     }, []);
 
     // Get playback URL based on quality setting
@@ -401,6 +411,9 @@ export const Livestream = () => {
         const startOver = () => {
             restart ??= setTimeout(() => setPlayerRun((run) => run + 1), 5000);
         };
+        const start = () => {
+            video.play().then(() => setIsPlaying(true)).catch(() => setIsPlaying(false));
+        };
 
         if (Hls.isSupported()) {
             const hls = new Hls({
@@ -485,7 +498,8 @@ export const Livestream = () => {
                 } else if (data.details === Hls.ErrorDetails.BUFFER_STALLED_ERROR) {
                     // Only show buffering on actual stalls, not during normal loading
                     setIsBuffering(true);
-                    if (hls.liveSyncPosition) {
+                    // Only ever ahead: a jump back would play the last seconds again and again once the stream is over
+                    if (hls.liveSyncPosition && video.currentTime < hls.liveSyncPosition) {
                         video.currentTime = hls.liveSyncPosition;
                     }
                 }
@@ -504,9 +518,7 @@ export const Livestream = () => {
             statsIntervalRef.current = setInterval(updateStats, 1000);
         } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
             video.src = playbackUrl;
-            video.addEventListener('loadedmetadata', () => {
-                video.play().then(() => setIsPlaying(true)).catch(() => setIsPlaying(false));
-            });
+            video.addEventListener('loadedmetadata', start);
             video.addEventListener('error', startOver);
         }
 
@@ -529,6 +541,7 @@ export const Livestream = () => {
 
         return () => {
             clearTimeout(restart);
+            video.removeEventListener('loadedmetadata', start);
             video.removeEventListener('error', startOver);
             video.removeEventListener('waiting', handleWaiting);
             video.removeEventListener('playing', handlePlaying);
@@ -589,6 +602,11 @@ export const Livestream = () => {
     useEffect(() => {
         if (!showsVideo) setKeyboardFocus(false);
     }, [showsVideo]);
+
+    // A video that comes back starts at full volume, but the visitor may have turned the last one down.
+    useEffect(() => {
+        if (videoRef.current) videoRef.current.volume = volume;
+    }, [showsVideo, volume]);
 
     return (
         <Flex
