@@ -89,11 +89,12 @@ export const Livestream = () => {
 
             const data = await response.json();
 
-            if (data.isLive === null) {
-                // Nobody could tell. What we knew stays, so that one missed answer doesn't take a video away.
-                setStreamData((known) => ({ ...known, marketCap: data.marketCap ?? known.marketCap }));
-            } else {
-                setStreamData({
+            setStreamData((known) => {
+                // An answer can lack something. What we knew stays then, so that it doesn't take a video away.
+                const marketCap = data.marketCap ?? known.marketCap;
+                if (data.isLive === null) return { ...known, marketCap };
+
+                return {
                     isLive: data.isLive,
                     hlsPlaybackUrl: data.playlistUrl,
                     hlsPlaybackUrlHigh: data.playlistUrlHigh,
@@ -102,11 +103,11 @@ export const Livestream = () => {
                     viewerCount: data.viewerCount,
                     streamTitle: data.streamTitle,
                     thumbnail: data.thumbnail,
-                    marketCap: data.marketCap,
+                    marketCap,
                     source: data.source,
                     isHD: data.isHD,
-                });
-            }
+                };
+            });
         } catch (err) {
             console.log('Stream fetch error:', err);
         } finally {
