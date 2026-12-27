@@ -3,8 +3,8 @@ import MasonryGrid from "./components/MasonryGrid";
 import { isOpen, RouteGuard } from "@/app/components/RouteGuard";
 import { baseURL, gallery, person } from "../resources";
 
-export function generateMetadata() {
-	if (!isOpen('/gallery')) {
+export async function generateMetadata() {
+	if (!await isOpen('/gallery')) {
 		return {}; // The site's own title and summary
 	}
 

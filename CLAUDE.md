@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Personal portfolio for Ale𝕏 Alaniz / BearifiedCo — a tokenized software company on Solana, run by one human and 10 AI agents. Built with Next.js 14 and Once UI (kept in `src/once-ui`), recolored to match bearified.co. The homepage shows whether the pump.fun livestream is on.
+Personal portfolio for Ale𝕏 Alaniz / BearifiedCo — a tokenized software company on Solana, run by one human and 10 AI agents. Built with Next.js 16 and Once UI (kept in `src/once-ui`), recolored to match bearified.co. The homepage shows whether the pump.fun livestream is on.
 
 ## Commands
 
@@ -12,10 +12,14 @@ Personal portfolio for Ale𝕏 Alaniz / BearifiedCo — a tokenized software com
 npm run dev      # Start development server
 npm run build    # Build for production
 npm run start    # Start production server
-npm run lint     # Run Next.js linting
+npm run lint     # Run ESLint
 ```
 
-`npm run build` lints too: an ESLint error stops the build, and with it a deploy. Warnings don't. ESLint has to stay at version 8, because Next.js 14 can't use a newer one; `eslint-config-next` has the same version as `next`.
+`npm run build` lints first: an ESLint error stops the build, and with it a deploy. Warnings don't. The rules are in `eslint.config.mjs`. `eslint-config-next` has the same version as `next`. Three of its plugins don't list ESLint 10 yet, so `overrides` in `package.json` lets them use it.
+
+Next.js changes a lot between versions. The guides for the installed one are in `node_modules/next/dist/docs/`. `npm run dev` also writes an `AGENTS.md` with a note about that for AI assistants; git ignores it.
+
+`browserslist` in `package.json` names the oldest browsers that the scripts are built for, the same ones as with Next.js 14. Without it, Next.js 16 leaves out Safari before 16.4, and with it older iPhones: there the pages would show, but their scripts wouldn't run.
 
 ## Architecture
 
@@ -43,7 +47,7 @@ To move a project from Work to Experiments, move its file and add it to `movedPr
 - **ProjectCards** (`src/app/components/ProjectCards.tsx`) and **Posts** (`src/app/blog/components/Posts.tsx`) - project and blog cards
 - **SectionHeader** (`src/app/components/SectionHeader.tsx`) - label, title and note above a section
 - **ProjectListPage** / **ProjectPage** (`src/app/components/`) - shared by the Work and Experiments pages
-- **RouteGuard** (`src/app/components/RouteGuard.tsx`) - every page wraps its content in it, so that `routes` (a page set to `false` is a 404) and `protectedRoutes` (a page that asks for a password) in config.js apply to it. It has to stay in the pages: in the layout it could only cover a page up, not keep it from being sent. `generateMetadata` asks its `isOpen` first, because a title and a summary are content too. It can't hide the texts in content.js, such as About's: the menu's script brings that file along on every page
+- **RouteGuard** (`src/app/components/RouteGuard.tsx`) - every page wraps its content in it, so that `routes` (a page set to `false` is a 404) and `protectedRoutes` (a page that asks for a password) in config.js apply to it. It has to stay in the pages: in the layout it could only cover a page up, not keep it from being sent. `generateMetadata` asks its `isOpen` first, because a title and a summary are content too; it has to `await` the answer, or every page counts as open. It can't hide the texts in content.js, such as About's: the menu's script brings that file along on every page
 - **Livestream** (`src/app/components/Livestream.tsx`) - pump.fun stream panel with token info. It asks `/api/stream` every 30 seconds and says live, off air, or that it couldn't find out. It plays Livepeer's video if that is set up (`.env.example`), or else pump.fun's own. That one only plays in browsers with a player of their own for it, such as Safari and new versions of Chrome, because pump.fun keeps other sites' scripts, such as hls.js, from reading it. Where no video plays, the picture links to pump.fun
 - **`/api/stream`** (`src/app/api/stream/route.ts`) - asks pump.fun who is live, and works out what $BEARCO is worth from its pool on the Solana blockchain and Coinbase's SOL price. pump.fun has no official API for this and has closed addresses before. If the panel says "Status unknown", the server's log says why
 

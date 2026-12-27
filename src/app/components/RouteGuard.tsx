@@ -16,11 +16,12 @@ function isEnabled(path: string) {
 /**
  * Whether this visitor may see the page at this address: it is switched on, and not waiting for its password.
  *
- * A page's title and summary say what is on it, so generateMetadata asks this too.
+ * A page's title and summary say what is on it, so generateMetadata asks this too. Don't forget to await it:
+ * without that, the answer always counts as yes, and nothing warns about it.
  */
-export function isOpen(path: string) {
+export async function isOpen(path: string) {
     // Reading a cookie makes a page render on every visit, so only locked pages do it.
-    return isEnabled(path) && (!locked[path] || cookies().get('authToken')?.value === 'authenticated');
+    return isEnabled(path) && (!locked[path] || (await cookies()).get('authToken')?.value === 'authenticated');
 }
 
 interface RouteGuardProps {
@@ -33,10 +34,10 @@ interface RouteGuardProps {
  *
  * It has to be in the page. A layout can hide a page, but Next.js still sends the page's content.
  */
-export function RouteGuard({ path, children }: RouteGuardProps) {
+export async function RouteGuard({ path, children }: RouteGuardProps) {
     if (!isEnabled(path)) {
         notFound();
     }
 
-    return isOpen(path) ? <>{children}</> : <PasswordForm/>;
+    return await isOpen(path) ? <>{children}</> : <PasswordForm/>;
 }

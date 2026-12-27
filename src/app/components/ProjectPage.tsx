@@ -13,10 +13,10 @@ export function findProject(section: Section, slug: string): Project | undefined
 	return getProjects(section).find((project) => project.hasPage && project.slug === slug);
 }
 
-export function projectMetadata(section: Section, slug: string): Metadata {
+export async function projectMetadata(section: Section, slug: string): Promise<Metadata> {
 	const project = findProject(section, slug);
 
-	if (!project || !isOpen(project.href)) {
+	if (!project || !await isOpen(project.href)) {
 		return {};
 	}
 

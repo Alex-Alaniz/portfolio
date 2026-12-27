@@ -7,26 +7,27 @@ import { Avatar, Button, Flex, Heading, Text } from '@/once-ui/components'
 import { person, baseURL } from '@/app/resources'
 
 interface BlogParams {
-    params: { 
+    params: Promise<{
         slug: string;
-    };
+    }>;
 }
 
 // Only the addresses listed below exist. Anything else is a 404.
 export const dynamicParams = false;
 
 export async function generateStaticParams() {
-	let posts = getPosts(['src', 'app', 'blog', 'posts'])
+	let posts = getPosts()
 
 	return posts.map((post) => ({
 		slug: post.slug,
 	}))
 }
 
-export function generateMetadata({ params }: BlogParams) {
-	let post = getPosts(['src', 'app', 'blog', 'posts']).find((post) => post.slug === params.slug)
+export async function generateMetadata({ params }: BlogParams) {
+	const { slug } = await params
+	let post = getPosts().find((post) => post.slug === slug)
 
-	if (!post || !isOpen(`/blog/${post.slug}`)) {
+	if (!post || !await isOpen(`/blog/${post.slug}`)) {
 		return
 	}
 
@@ -64,16 +65,18 @@ export function generateMetadata({ params }: BlogParams) {
 		};
 	}
 	
-export default function Page({ params }: BlogParams) {
+export default async function Page({ params }: BlogParams) {
+	const { slug } = await params
+
 	return (
-		<RouteGuard path={`/blog/${params.slug}`}>
-			<Blog params={params}/>
+		<RouteGuard path={`/blog/${slug}`}>
+			<Blog slug={slug}/>
 		</RouteGuard>
 	);
 }
 
-function Blog({ params }: BlogParams) {
-	let post = getPosts(['src', 'app', 'blog', 'posts']).find((post) => post.slug === params.slug)
+function Blog({ slug }: { slug: string }) {
+	let post = getPosts().find((post) => post.slug === slug)
 
 	if (!post) {
 		notFound()

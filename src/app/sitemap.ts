@@ -2,7 +2,7 @@ import { getPosts, getProjects } from '@/app/utils'
 import { baseURL } from '@/app/resources'
 
 export default async function sitemap() {
-    let blogs = getPosts(['src', 'app', 'blog', 'posts']).map((post) => ({
+    let blogs = getPosts().map((post) => ({
         url: `${baseURL}/blog/${post.slug}`,
         lastModified: post.metadata.publishedAt,
     }))

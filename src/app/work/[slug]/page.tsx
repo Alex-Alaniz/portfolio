@@ -5,9 +5,9 @@ import { RouteGuard } from '@/app/components/RouteGuard';
 import { getProjects } from '@/app/utils';
 
 interface ProjectParams {
-	params: {
+	params: Promise<{
 		slug: string;
-	};
+	}>;
 }
 
 // Only the addresses listed below exist. Anything else is a 404.
@@ -19,12 +19,15 @@ export function generateStaticParams() {
 		.map((project) => ({ slug: project.slug }));
 }
 
-export function generateMetadata({ params }: ProjectParams) {
-	return projectMetadata('work', params.slug);
+export async function generateMetadata({ params }: ProjectParams) {
+	const { slug } = await params;
+
+	return projectMetadata('work', slug);
 }
 
-export default function Page({ params }: ProjectParams) {
-	const project = findProject('work', params.slug);
+export default async function Page({ params }: ProjectParams) {
+	const { slug } = await params;
+	const project = findProject('work', slug);
 
 	if (!project) {
 		notFound();

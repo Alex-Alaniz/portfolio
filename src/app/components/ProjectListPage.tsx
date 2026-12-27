@@ -10,8 +10,8 @@ import { getProjects, Section } from '@/app/utils';
 // The Work and Experiments pages share everything but their text and their projects.
 const sections = { work, experiments };
 
-export function projectListMetadata(section: Section): Metadata {
-	if (!isOpen(`/${section}`)) {
+export async function projectListMetadata(section: Section): Promise<Metadata> {
+	if (!await isOpen(`/${section}`)) {
 		return {}; // The site's own title and summary
 	}
 
