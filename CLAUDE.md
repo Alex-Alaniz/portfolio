@@ -15,6 +15,8 @@ npm run start    # Start production server
 npm run lint     # Run Next.js linting
 ```
 
+`npm run build` lints too: an ESLint error stops the build, and with it a deploy. Warnings don't. ESLint has to stay at version 8, because Next.js 14 can't use a newer one; `eslint-config-next` has the same version as `next`.
+
 ## Architecture
 
 ### Content Management
