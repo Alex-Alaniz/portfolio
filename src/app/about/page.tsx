@@ -4,8 +4,8 @@ import { isOpen, RouteGuard } from '@/app/components/RouteGuard';
 import TableOfContents from '@/app/about/components/TableOfContents';
 import styles from '@/app/about/about.module.scss'
 
-export function generateMetadata() {
-	if (!isOpen('/about')) {
+export async function generateMetadata() {
+	if (!await isOpen('/about')) {
 		return {}; // The site's own title and summary
 	}
 

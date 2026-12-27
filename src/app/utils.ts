@@ -77,15 +77,21 @@ function getMDXData(dir: string) {
     });
 }
 
-export function getPosts(customPath = ['', '', '', '']) {
-    const postsDir = path.join(process.cwd(), ...customPath);
-    return getMDXData(postsDir);
+// Next.js looks for paths like these to find out which files the server needs, so each is written out in full.
+const folders = {
+    blog: path.join(process.cwd(), 'src/app/blog/posts'),
+    work: path.join(process.cwd(), 'src/app/work/projects'),
+    experiments: path.join(process.cwd(), 'src/app/experiments/projects'),
+};
+
+export function getPosts(section: Section | 'blog' = 'blog') {
+    return getMDXData(folders[section]);
 }
 
 // The folder a project file sits in decides which page the project appears on.
 // A file with only a header gets no page of its own: its card opens `link` instead.
 export function getProjects(section: Section): Project[] {
-    return getPosts(['src', 'app', section, 'projects'])
+    return getPosts(section)
         .map((post) => {
             const hasPage = post.content.trim() !== '';
             const href = hasPage ? `/${section}/${post.slug}` : post.metadata.link;

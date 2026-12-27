@@ -19,6 +19,10 @@ const movedProjects = [
 /** @type {import('next').NextConfig} */
 const nextConfig = {
     pageExtensions: ['ts', 'tsx', 'md', 'mdx'],
+    images: {
+        // A photo opened in a tab of its own is shown, not downloaded. Take this out before allowing SVGs or other sites' pictures here.
+        contentDispositionType: 'inline',
+    },
     async redirects() {
         return movedProjects.map((slug) => ({
             source: `/work/${slug}`,

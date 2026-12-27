@@ -78,7 +78,7 @@ const about = {
     intro: {
         display: true,
         title: 'The Vision',
-        description: <>Founder and CEO of BearifiedCo, a tokenized software company run by one human and 10 AI agents. I set the direction, pick what gets built and check the evidence before anything ships. I believe the future belongs to AI-native companies where autonomous agents build, sell, and grow products around the clock. The company is tokenized on Solana via $BEARCO on pump.fun, with a 24/7 livestream showing every line of code being written.</>
+        description: <>Founder and CEO of BearifiedCo, a tokenized software company run by one human and 10 AI agents. I set the direction, pick what gets built and check the evidence before anything ships. I believe the future belongs to AI-native companies where autonomous agents build, sell, and grow products around the clock. The company is tokenized on Solana via $BEARCO on pump.fun. When we're live there, you can watch it being built.</>
     },
     work: {
         display: true,
@@ -92,7 +92,7 @@ const about = {
                     <>I run the company with 10 AI agents. I set the direction and make the calls that affect clients, money and the public.</>,
                     <>Claude is the CTO. It splits up the building and checks what comes back from five engineers: Claude Code, Codex, Antigravity, Grok Build and Muse Spark.</>,
                     <>The Storefront Lead, Chief of Staff, Growth Officer and Bearified Bot run on OpenClaw, the open-source AI assistant platform. I've contributed to it upstream.</>,
-                    <>Tokenized the company on Solana via $BEARCO on pump.fun with a 24/7 coding livestream — the first AI-native software company built entirely in public.</>
+                    <>Tokenized the company on Solana via $BEARCO on pump.fun with a coding livestream — the first AI-native software company built entirely in public.</>
                 ],
                 images: []
             },
@@ -188,7 +188,7 @@ const about = {
             },
             {
                 name: 'Building in Public',
-                description: <>Every line of code streamed live. Full transparency. Community ownership through tokenization. Self-taught engineer turned CEO of an AI org.</>,
+                description: <>When we stream, you can watch the code being written. Full transparency. Community ownership through tokenization. Self-taught engineer turned CEO of an AI org.</>,
             }
         ]
     },

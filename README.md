@@ -4,7 +4,7 @@ Personal portfolio and showcase for BearifiedCo — a tokenized software develop
 
 ## **Quick Start**
 
-**Requirements:** Node.js v18.17+
+**Requirements:** Node.js 26
 
 ```bash
 # Install dependencies
@@ -31,7 +31,7 @@ npm run build
 This portfolio is part of BearifiedCo's tokenized software agency built in public on Solana.
 
 - **Token:** [$BEARCO on pump.fun](https://pump.fun/coin/FdFUGJSzJXDCZemQbkBwYs3tZEvixyEc8cZfRqJrpump)
-- **24/7 Livestream:** Watch development happen live
+- **Livestream:** Watch development happen live when we're streaming
 - **Community:** Join the $BEARCO movement
 
 ## **Connect**
@@ -44,4 +44,4 @@ This portfolio is part of BearifiedCo's tokenized software agency built in publi
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FAlex-Alaniz%2Fportfolio)
 
-Built with Next.js 14 and deployed on Vercel.
+Built with Next.js 16 and deployed on Vercel.

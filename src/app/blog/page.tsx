@@ -7,8 +7,8 @@ import { Posts } from '@/app/blog/components/Posts';
 import { blog, newsletter, person } from '@/app/resources'
 import { baseURL, mailchimp } from '@/app/resources'
 
-export function generateMetadata() {
-	if (!isOpen('/blog')) {
+export async function generateMetadata() {
+	if (!await isOpen('/blog')) {
 		return {}; // The site's own title and summary
 	}
 

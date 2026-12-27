@@ -12,6 +12,8 @@
 # next.js
 /.next/
 /out/
+# notes for AI assistants, written by `next dev`
+/AGENTS.md
 
 # production
 /build

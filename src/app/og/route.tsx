@@ -1,8 +1,8 @@
+import { readFile } from 'node:fs/promises'
+import { join } from 'node:path'
 import { ImageResponse } from 'next/og'
 import { baseURL } from '@/app/resources';
 import { person } from '@/app/resources'; 
-
-export const runtime = 'edge';
 
 // Colors from src/once-ui/tokens/scheme.scss. This picture can't use the site's variables.
 const orange = '#fe6a00';
@@ -19,10 +19,10 @@ export async function GET(request: Request) {
     let url = new URL(request.url)
     let title = url.searchParams.get('title') || 'Portfolio'
     const [sansData, monoData, xGlyphData] = await Promise.all([
-        fetch(new URL('../../../public/fonts/IBMPlexSans-Regular.woff', import.meta.url)).then((res) => res.arrayBuffer()),
-        fetch(new URL('../../../public/fonts/IBMPlexMono-Regular.woff', import.meta.url)).then((res) => res.arrayBuffer()),
+        readFile(join(process.cwd(), 'public/fonts/IBMPlexSans-Regular.woff')),
+        readFile(join(process.cwd(), 'public/fonts/IBMPlexMono-Regular.woff')),
         // IBM Plex has no "𝕏", used in the site owner's name. This subset holds only that character.
-        fetch(new URL('../../../public/fonts/NotoSansMath-X.ttf', import.meta.url)).then((res) => res.arrayBuffer()),
+        readFile(join(process.cwd(), 'public/fonts/NotoSansMath-X.ttf')),
     ]);
 
     return new ImageResponse(
@@ -67,7 +67,7 @@ export async function GET(request: Request) {
                         style={{
                             display: 'block',
                             fontSize: titleSize(title),
-                            lineHeight: 1.1,
+                            lineHeight: 1.2,
                             letterSpacing: '-0.03em',
                             whiteSpace: 'pre-wrap',
                             textWrap: 'balance',
@@ -118,6 +118,8 @@ export async function GET(request: Request) {
         {
             width: 1920,
             height: 1080,
+            // Vercel keeps each finished picture until the next deploy. Without this it would draw it for every request.
+            headers: { 'Cache-Control': 'public, max-age=0, s-maxage=31536000' },
             fonts: [
                 {
                     name: 'IBM Plex Sans',
