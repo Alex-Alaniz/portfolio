@@ -60,9 +60,14 @@
 
 .picture {
     position: relative;
+    display: grid;
+    place-items: center;
     min-height: 18.75rem;
     overflow: hidden;
     border-right: 1px solid var(--neutral-border-strong);
+    background:
+        radial-gradient(ellipse at center, rgba(3, 3, 3, 0.25), #030303 74%),
+        radial-gradient(circle at center, var(--neutral-on-background-strong) 0 0.7px, transparent 1px) 0 0 / 6px 6px;
 }
 
 .live .picture {
@@ -83,9 +88,6 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background:
-        radial-gradient(ellipse at center, rgba(3, 3, 3, 0.25), #030303 74%),
-        radial-gradient(circle at center, var(--neutral-on-background-strong) 0 0.7px, transparent 1px) 0 0 / 6px 6px;
 
     &:focus-visible {
         outline-offset: -4px;
@@ -116,6 +118,41 @@
 .streamLink:hover .play,
 .paused:hover .play {
     background: var(--brand-solid-strong);
+}
+
+.watch {
+    gap: 0.75rem;
+    width: auto;
+    padding: 0 1.25rem;
+    font-family: var(--font-family-code);
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+/* Instead of a stream */
+
+.notice {
+    max-width: 22rem;
+    margin: 1.5rem;
+    padding: 1.25rem 1.5rem;
+    border: 1px solid var(--neutral-border-strong);
+    background: #030303;
+
+    span {
+        color: var(--neutral-on-background-weak);
+        font-family: var(--font-family-code);
+        font-size: 0.625rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+    }
+
+    p {
+        margin: 0.5rem 0 0;
+        color: var(--neutral-on-background-strong);
+        font-size: 1rem;
+        line-height: 1.5;
+    }
 }
 
 .video {

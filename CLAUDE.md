@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Personal portfolio for Ale𝕏 Alaniz / BearifiedCo — a tokenized software company on Solana, run by one human and 10 AI agents. Built with Next.js 14 and Once UI (kept in `src/once-ui`), recolored to match bearified.co. Features a 24/7 pump.fun livestream embed.
+Personal portfolio for Ale𝕏 Alaniz / BearifiedCo — a tokenized software company on Solana, run by one human and 10 AI agents. Built with Next.js 14 and Once UI (kept in `src/once-ui`), recolored to match bearified.co. The homepage shows whether the pump.fun livestream is on.
 
 ## Commands
 
@@ -42,7 +42,8 @@ To move a project from Work to Experiments, move its file and add it to `movedPr
 - **SectionHeader** (`src/app/components/SectionHeader.tsx`) - label, title and note above a section
 - **ProjectListPage** / **ProjectPage** (`src/app/components/`) - shared by the Work and Experiments pages
 - **RouteGuard** (`src/app/components/RouteGuard.tsx`) - every page wraps its content in it, so that `routes` (a page set to `false` is a 404) and `protectedRoutes` (a page that asks for a password) in config.js apply to it. It has to stay in the pages: in the layout it could only cover a page up, not keep it from being sent. `generateMetadata` asks its `isOpen` first, because a title and a summary are content too. It can't hide the texts in content.js, such as About's: the menu's script brings that file along on every page
-- **Livestream** (`src/app/components/Livestream.tsx`) - pump.fun 24/7 stream embed with token info
+- **Livestream** (`src/app/components/Livestream.tsx`) - pump.fun stream panel with token info. It asks `/api/stream` every 30 seconds and says live, off air, or that it couldn't find out. It plays Livepeer's video if that is set up (`.env.example`), or else pump.fun's own. That one only plays in browsers with a player of their own for it, such as Safari and new versions of Chrome, because pump.fun keeps other sites' scripts, such as hls.js, from reading it. Where no video plays, the picture links to pump.fun
+- **`/api/stream`** (`src/app/api/stream/route.ts`) - asks pump.fun who is live, and works out what $BEARCO is worth from its pool on the Solana blockchain and Coinbase's SOL price. pump.fun has no official API for this and has closed addresses before. If the panel says "Status unknown", the server's log says why
 
 ### Theming
 
