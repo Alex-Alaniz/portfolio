@@ -31,7 +31,7 @@ npm run build
 This portfolio is part of BearifiedCo's tokenized software agency built in public on Solana.
 
 - **Token:** [$BEARCO on pump.fun](https://pump.fun/coin/FdFUGJSzJXDCZemQbkBwYs3tZEvixyEc8cZfRqJrpump)
-- **24/7 Livestream:** Watch development happen live
+- **Livestream:** Watch development happen live when we're streaming
 - **Community:** Join the $BEARCO movement
 
 ## **Connect**
