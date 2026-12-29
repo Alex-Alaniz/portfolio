@@ -4,7 +4,7 @@ import { Button, Flex, Heading, Text } from '@/once-ui/components';
 import { isEnabled } from '@/app/access';
 import { Mailchimp } from '@/app/components';
 import { ProjectCards } from '@/app/components/ProjectCards';
-import { RouteGuard } from '@/app/components/RouteGuard';
+import { closedMetadata, isOpen, RouteGuard } from '@/app/components/RouteGuard';
 import { SectionHeader } from '@/app/components/SectionHeader';
 import { SplitFlap } from '@/app/components/SplitFlap';
 import { Posts } from '@/app/blog/components/Posts';
@@ -13,7 +13,11 @@ import { postsOn, projectsOn } from '@/app/utils';
 
 import styles from '@/app/page.module.scss';
 
-export function generateMetadata() {
+export async function generateMetadata() {
+	if (!await isOpen('/')) {
+		return closedMetadata;
+	}
+
 	const title = home.title;
 	const description = home.description;
 	const ogImage = `${baseURL}${person.avatar}`;
