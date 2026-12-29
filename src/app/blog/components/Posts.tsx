@@ -29,11 +29,14 @@ export function Posts({
 
     const firstNumber = range ? range[0] : 1;
 
+    // Never more columns than posts: two posts fill the row, instead of leaving a third of it empty.
+    const shownColumns = Math.min(Number(columns), displayedBlogs.length);
+
     return (
         <>
             { displayedBlogs.length > 0 && (
                 <Grid
-                    columns={`repeat(${columns}, 1fr)`} tabletColumns={columns === '1' ? '1col' : '2col'} mobileColumns="1col"
+                    columns={`repeat(${shownColumns}, 1fr)`} tabletColumns={shownColumns === 1 ? '1col' : '2col'} mobileColumns="1col"
                     fillWidth gap="24">
                     {displayedBlogs.map((post, index) => (
                         <article key={post.slug} className={styles.card}>
