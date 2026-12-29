@@ -4,7 +4,7 @@ import styles from '@/app/components/SectionHeader.module.scss';
 
 interface SectionHeaderProps {
 	index?: string;
-	label: string;
+	label?: string;
 	title: string;
 	note?: string;
 	as?: 'h1' | 'h2';
@@ -19,7 +19,7 @@ export function SectionHeader({ index, label, title, note, as = 'h2' }: SectionH
 			className={styles.header}>
 			<Flex direction="column" gap="16">
 				<Text className={styles.label}>
-					{index && `${index} / `}{label}
+					{index && (label ? `${index} / ` : index)}{label}
 				</Text>
 				<Heading as={as} className={styles.title}>
 					{title}

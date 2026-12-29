@@ -1,7 +1,7 @@
 import React from 'react';
 
 import { Button, Flex, Heading, Text } from '@/once-ui/components';
-import { isEnabled } from '@/app/access';
+import { isEnabled, mayBeNamedOn } from '@/app/access';
 import { Mailchimp } from '@/app/components';
 import { ProjectCards } from '@/app/components/ProjectCards';
 import { closedMetadata, isOpen, RouteGuard } from '@/app/components/RouteGuard';
@@ -60,17 +60,20 @@ function Home() {
 	const sections = [
 		{
 			...work,
+			list: '/work',
 			shown: projectsOn('/', 'work').length > 0,
 			cards: <ProjectCards section="work" shownOn="/"/>,
 		},
 		{
 			...experiments,
+			list: '/experiments',
 			shown: projectsOn('/', 'experiments').length > 0,
 			cards: <ProjectCards section="experiments" shownOn="/"/>,
 		},
 		{
 			...blog,
 			title: blog.label,
+			list: '/blog',
 			shown: postsOn('/').length > 0,
 			cards: <Posts range={[1,2]} columns="2" shownOn="/"/>,
 		},
@@ -128,12 +131,22 @@ function Home() {
 				)}
 			</Flex>
 
-			{sections.map(({ kicker, title, note, cards }, index) => (
-				<Flex as="section" key={kicker} fillWidth direction="column" gap="32">
-					<SectionHeader index={String(index + 1).padStart(2, '0')} label={kicker} title={title} note={note}/>
-					{cards}
-				</Flex>
-			))}
+			{sections.map(({ list, label, kicker, title, note, cards }, index) => {
+				// A page can be open while its section's list is switched off or locked. Its card shows here all the
+				// same, but under the section's name alone: the kicker, the title and the note head that list too.
+				const named = mayBeNamedOn('/', list);
+
+				return (
+					<Flex as="section" key={list} fillWidth direction="column" gap="32">
+						<SectionHeader
+							index={String(index + 1).padStart(2, '0')}
+							label={named ? kicker : undefined}
+							title={named ? title : label}
+							note={named ? note : undefined}/>
+						{cards}
+					</Flex>
+				);
+			})}
 
 			{ newsletter.display &&
 				<Mailchimp action={mailchimp.action} title={newsletter.title} description={newsletter.description}/>
