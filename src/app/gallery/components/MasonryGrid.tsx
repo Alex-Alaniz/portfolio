@@ -4,10 +4,15 @@ import { useEffect, useState } from 'react';
 import classNames from 'classnames';
 import Masonry from 'react-masonry-css';
 import { SmartImage } from "@/once-ui/components";
-import { gallery } from "@/app/resources";
 import styles from "@/app/gallery/Gallery.module.scss";
 
-export default function MasonryGrid() {
+// The pictures come from the gallery's page, not from src/app/resources: an import here would send those files,
+// with every page's texts in them, to every visitor.
+interface MasonryGridProps {
+    images: { src: string; alt: string; orientation: string }[];
+}
+
+export default function MasonryGrid({ images }: MasonryGridProps) {
     const [ready, setReady] = useState(false);
 
     useEffect(() => setReady(true), []);
@@ -24,7 +29,7 @@ export default function MasonryGrid() {
             breakpointCols={breakpointColumnsObj}
             className={classNames(styles.masonryGrid, !ready && styles.waiting)}
             columnClassName={styles.masonryGridColumn}>
-            {gallery.images.map((image, index) => (
+            {images.map((image, index) => (
                 <SmartImage
                     key={index}
                     radius="m"

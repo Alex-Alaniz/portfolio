@@ -82,7 +82,7 @@ function Blog() {
 				<Posts columns="3" shownOn="/blog"/>
 			</Flex>
             {newsletter.display && (
-                <Mailchimp/>
+                <Mailchimp action={mailchimp.action} title={newsletter.title} description={newsletter.description}/>
             )}
         </Flex>
     );

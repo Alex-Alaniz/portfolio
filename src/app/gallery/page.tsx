@@ -73,7 +73,7 @@ function Gallery() {
 					}),
 				}}
 			/>
-            <MasonryGrid/>
+            <MasonryGrid images={gallery.images}/>
         </Flex>
     );
 }

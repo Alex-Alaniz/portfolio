@@ -8,7 +8,7 @@ import { RouteGuard } from '@/app/components/RouteGuard';
 import { SectionHeader } from '@/app/components/SectionHeader';
 import { SplitFlap } from '@/app/components/SplitFlap';
 import { Posts } from '@/app/blog/components/Posts';
-import { baseURL, blog, experiments, home, newsletter, person, work } from '@/app/resources'
+import { baseURL, blog, experiments, home, mailchimp, newsletter, person, work } from '@/app/resources'
 import { postsOn, projectsOn } from '@/app/utils';
 
 import styles from '@/app/page.module.scss';
@@ -132,7 +132,7 @@ function Home() {
 			))}
 
 			{ newsletter.display &&
-				<Mailchimp/>
+				<Mailchimp action={mailchimp.action} title={newsletter.title} description={newsletter.description}/>
 			}
 		</Flex>
 	);

@@ -1,7 +1,5 @@
 "use client";
 
-import { mailchimp } from '@/app/resources'
-import { newsletter } from '@/app/resources'
 import { Button, Flex, Heading, Input, Text } from '@/once-ui/components';
 import { useState } from 'react';
 
@@ -15,7 +13,15 @@ function debounce<T extends (...args: any[]) => void>(func: T, delay: number): T
     }) as T;
 }
 
-export const Mailchimp = () => {
+// Its texts come from the page that shows it, not from src/app/resources: an import here would send those files,
+// with every page's texts in them, to every visitor.
+interface MailchimpProps {
+    action: string; // Where the form is sent: mailchimp.action in config.js
+    title: React.ReactNode;
+    description: React.ReactNode;
+}
+
+export const Mailchimp = ({ action, title, description }: MailchimpProps) => {
     const [email, setEmail] = useState<string>('');
     const [error, setError] = useState<string>('');
     const [touched, setTouched] = useState<boolean>(false);
@@ -57,15 +63,15 @@ export const Mailchimp = () => {
             <Flex
                 fillWidth direction="column" gap="12">
                 <Heading as="h2" className={styles.title}>
-                    {newsletter.title}
+                    {title}
                 </Heading>
                 <Text as="p" className={styles.description}>
-                    {newsletter.description}
+                    {description}
                 </Text>
             </Flex>
             <form
                 className={styles.form}
-                action={mailchimp.action}
+                action={action}
                 method="post"
                 id="mc-embedded-subscribe-form"
                 name="mc-embedded-subscribe-form">
