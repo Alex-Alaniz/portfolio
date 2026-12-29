@@ -3,6 +3,7 @@ import React, { ReactNode } from 'react';
 
 import { SmartImage, SmartLink, Text } from '@/once-ui/components';
 import { HeadingLink } from '@/app/components';
+import { LivestreamInText } from '@/app/components/LivestreamInText';
 
 import { TextProps } from '@/once-ui/interfaces';
 import { SmartImageProps } from '@/once-ui/components/SmartImage';
@@ -132,6 +133,7 @@ const components = {
     img: createImage as any,
     a: CustomLink as any,
     Table,
+    Livestream: LivestreamInText,
 };
 
 type CustomMDXProps = MDXRemoteProps & {

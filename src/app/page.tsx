@@ -1,13 +1,13 @@
 import React from 'react';
 
 import { Button, Flex, Heading, Text } from '@/once-ui/components';
-import { Livestream, Mailchimp } from '@/app/components';
+import { Mailchimp } from '@/app/components';
 import { ProjectCards } from '@/app/components/ProjectCards';
 import { RouteGuard } from '@/app/components/RouteGuard';
 import { SectionHeader } from '@/app/components/SectionHeader';
 import { SplitFlap } from '@/app/components/SplitFlap';
 import { Posts } from '@/app/blog/components/Posts';
-import { baseURL, bearco, blog, experiments, home, livestream, newsletter, person, routes, work } from '@/app/resources'
+import { baseURL, blog, experiments, home, newsletter, person, routes, work } from '@/app/resources'
 
 import styles from '@/app/page.module.scss';
 
@@ -96,13 +96,6 @@ function Home() {
 						className={styles.button}>
 						About me
 					</Button>
-					<Button
-						href={bearco.pumpFunUrl}
-						variant="tertiary"
-						suffixIcon="bitmapChevron"
-						className={styles.button}>
-						$BEARCO token
-					</Button>
 				</Flex>
 			</Flex>
 
@@ -112,18 +105,13 @@ function Home() {
 			</Flex>
 
 			<Flex as="section" fillWidth direction="column" gap="32">
-				<SectionHeader index="02" label={livestream.kicker} title={livestream.title} note={livestream.note}/>
-				<Livestream/>
-			</Flex>
-
-			<Flex as="section" fillWidth direction="column" gap="32">
-				<SectionHeader index="03" label={experiments.kicker} title={experiments.title} note={experiments.note}/>
+				<SectionHeader index="02" label={experiments.kicker} title={experiments.title} note={experiments.note}/>
 				<ProjectCards section="experiments"/>
 			</Flex>
 
 			{routes['/blog'] && (
 				<Flex as="section" fillWidth direction="column" gap="32">
-					<SectionHeader index="04" label={blog.kicker} title={blog.label} note={blog.note}/>
+					<SectionHeader index="03" label={blog.kicker} title={blog.label} note={blog.note}/>
 					<Posts range={[1,2]} columns="2"/>
 				</Flex>
 			)}

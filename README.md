@@ -1,6 +1,6 @@
 # **Ale𝕏 Alaniz | BearifiedCo Portfolio**
 
-Personal portfolio and showcase for BearifiedCo — a tokenized software development agency on Solana.
+Personal portfolio and showcase for BearifiedCo — a software company run by one human and 10 AI agents.
 
 ## **Quick Start**
 
@@ -25,14 +25,6 @@ npm run build
 - **Blog:** `src/app/blog/posts/*.mdx` - Blog posts
 - **Current work:** `src/app/work/projects/*.mdx` - What's being built right now
 - **Experiments:** `src/app/experiments/projects/*.mdx` - All other projects
-
-## **$BEARCO Token**
-
-This portfolio is part of BearifiedCo's tokenized software agency built in public on Solana.
-
-- **Token:** [$BEARCO on pump.fun](https://pump.fun/coin/FdFUGJSzJXDCZemQbkBwYs3tZEvixyEc8cZfRqJrpump)
-- **Livestream:** Watch development happen live when we're streaming
-- **Community:** Join the $BEARCO movement
 
 ## **Connect**
 

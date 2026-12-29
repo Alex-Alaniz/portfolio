@@ -12,7 +12,7 @@ const person = {
 
 const newsletter = {
     display: true,
-    title: <>Join the $BEARCO Movement</>,
+    title: <>Follow the build</>,
     description: <>Get updates on Storefront, Puestario and the 10 AI agents helping to build them.</>
 }
 
@@ -33,11 +33,6 @@ const social = [
         link: 'https://x.com/AlexDotEth',
     },
     {
-        name: '$BEARCO',
-        icon: 'solana',
-        link: 'https://pump.fun/coin/FdFUGJSzJXDCZemQbkBwYs3tZEvixyEc8cZfRqJrpump',
-    },
-    {
         name: 'Email',
         icon: 'email',
         link: 'mailto:alex@bearified.co',
@@ -50,14 +45,6 @@ const home = {
     description: `Founder of BearifiedCo. One human and 10 AI agents, building Storefront and Puestario in public.`,
     headline: <>One human. 10 agents. <br/><span>Building in public.</span></>,
     subline: <>I'm the founder of BearifiedCo. Right now we're building <strong>Storefront</strong>, a window sign that keeps a shop's hours live, and <strong>Puestario</strong>, AI agents set up for your business.</>
-}
-
-const livestream = {
-    kicker: 'On pump.fun',
-    title: 'Livestream',
-    note: `When we're live, you can watch BearifiedCo being built in real time.`,
-    offline: `We're not streaming right now, but we plan to come back.`,
-    unknown: `We couldn't check whether the stream is on. Have a look on pump.fun.`
 }
 
 const about = {
@@ -78,7 +65,7 @@ const about = {
     intro: {
         display: true,
         title: 'The Vision',
-        description: <>Founder and CEO of BearifiedCo, a tokenized software company run by one human and 10 AI agents. I set the direction, pick what gets built and check the evidence before anything ships. I believe the future belongs to AI-native companies where autonomous agents build, sell, and grow products around the clock. The company is tokenized on Solana via $BEARCO on pump.fun. When we're live there, you can watch it being built.</>
+        description: <>Founder and CEO of BearifiedCo, a software company run by one human and 10 AI agents. I set the direction, pick what gets built and check the evidence before anything ships. I believe the future belongs to AI-native companies where autonomous agents build, sell, and grow products around the clock.</>
     },
     work: {
         display: true,
@@ -91,8 +78,7 @@ const about = {
                 achievements: [
                     <>I run the company with 10 AI agents. I set the direction and make the calls that affect clients, money and the public.</>,
                     <>Claude is the CTO. It splits up the building and checks what comes back from five engineers: Claude Code, Codex, Antigravity, Grok Build and Muse Spark.</>,
-                    <>The Storefront Lead, Chief of Staff, Growth Officer and Bearified Bot run on OpenClaw, the open-source AI assistant platform. I've contributed to it upstream.</>,
-                    <>Tokenized the company on Solana via $BEARCO on pump.fun with a coding livestream — the first AI-native software company built entirely in public.</>
+                    <>The Storefront Lead, Chief of Staff, Growth Officer and Bearified Bot run on OpenClaw, the open-source AI assistant platform. I've contributed to it upstream.</>
                 ],
                 images: []
             },
@@ -188,7 +174,7 @@ const about = {
             },
             {
                 name: 'Building in Public',
-                description: <>When we stream, you can watch the code being written. Full transparency. Community ownership through tokenization. Self-taught engineer turned CEO of an AI org.</>,
+                description: <>Full transparency. Self-taught engineer turned CEO of an AI org.</>,
             }
         ]
     },
@@ -203,7 +189,7 @@ const about = {
             },
             {
                 title: 'Agentic Payments & Web3',
-                description: <>Building payment infrastructure for AI agents. Solana, thirdweb, multi-chain support. $BEARCO token on pump.fun. P2P payments via Bearo with stablecoin support across EVM chains.</>,
+                description: <>Building payment infrastructure for AI agents. Solana, thirdweb, multi-chain support. P2P payments via Bearo with stablecoin support across EVM chains.</>,
                 images: []
             },
             {
@@ -219,8 +205,8 @@ const blog = {
     label: 'Blog',
     kicker: 'Writing',
     title: 'Building in Public',
-    note: 'Notes on AI agents, tokens and building software.',
-    description: `Thoughts on AI organizations, agentic payments, tokenization, and building the future of software`
+    note: 'Notes on AI agents and building software.',
+    description: `Thoughts on AI organizations, agentic payments, and building the future of software`
 }
 
 const work = {
@@ -252,13 +238,13 @@ const gallery = {
         { src: '/images/gallery/img-06.jpg', alt: 'Late night coding', orientation: 'vertical' },
         { src: '/images/gallery/img-07.jpg', alt: 'Mac mini M4 Pro setup', orientation: 'horizontal' },
         { src: '/images/gallery/img-08.jpg', alt: 'Design process', orientation: 'vertical' },
-        { src: '/images/gallery/img-09.jpg', alt: 'Token launch', orientation: 'horizontal' },
+        { src: '/images/gallery/img-09.jpg', alt: 'Mount Fuji behind a pagoda', orientation: 'horizontal' },
         { src: '/images/gallery/img-10.jpg', alt: 'Community event', orientation: 'horizontal' },
         { src: '/images/gallery/img-11.jpg', alt: 'Whiteboard session', orientation: 'vertical' },
         { src: '/images/gallery/img-12.jpg', alt: 'Product demo', orientation: 'horizontal' },
-        { src: '/images/gallery/img-13.jpg', alt: 'Streaming setup', orientation: 'horizontal' },
+        { src: '/images/gallery/img-13.jpg', alt: 'A bare tree on a snowy hill', orientation: 'horizontal' },
         { src: '/images/gallery/img-14.jpg', alt: 'Celebrating milestone', orientation: 'horizontal' },
     ]
 }
 
-export { person, social, newsletter, home, livestream, about, blog, work, experiments, gallery };
+export { person, social, newsletter, home, about, blog, work, experiments, gallery };
