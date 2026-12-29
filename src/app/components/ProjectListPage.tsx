@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 
 import { Flex } from '@/once-ui/components';
 import { ProjectCards } from '@/app/components/ProjectCards';
-import { isOpen } from '@/app/components/RouteGuard';
+import { closedMetadata, isOpen } from '@/app/components/RouteGuard';
 import { SectionHeader } from '@/app/components/SectionHeader';
 import { baseURL, experiments, person, work } from '@/app/resources';
 import { projectsOn, Section } from '@/app/utils';
@@ -12,7 +12,7 @@ const sections = { work, experiments };
 
 export async function projectListMetadata(section: Section): Promise<Metadata> {
 	if (!await isOpen(`/${section}`)) {
-		return {}; // The site's own title and summary
+		return closedMetadata;
 	}
 
 	const { title, description } = sections[section];

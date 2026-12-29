@@ -1,6 +1,6 @@
 import { Flex } from '@/once-ui/components';
 import { Mailchimp } from '@/app/components';
-import { isOpen, RouteGuard } from '@/app/components/RouteGuard';
+import { closedMetadata, isOpen, RouteGuard } from '@/app/components/RouteGuard';
 import { SectionHeader } from '@/app/components/SectionHeader';
 import { Posts } from '@/app/blog/components/Posts';
 
@@ -9,7 +9,7 @@ import { baseURL, mailchimp } from '@/app/resources'
 
 export async function generateMetadata() {
 	if (!await isOpen('/blog')) {
-		return {}; // The site's own title and summary
+		return closedMetadata;
 	}
 
 	const title = blog.title;

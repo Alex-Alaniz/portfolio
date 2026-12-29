@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation'
 import { isEnabled } from '@/app/access'
 import { CustomMDX } from '@/app/components/mdx'
-import { isOpen, RouteGuard } from '@/app/components/RouteGuard'
+import { closedMetadata, isOpen, RouteGuard } from '@/app/components/RouteGuard'
 import { formatDate, getPosts } from '@/app/utils'
 import { Avatar, Button, Flex, Heading, Text } from '@/once-ui/components'
 
@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: BlogParams) {
 	let post = getPosts().find((post) => post.slug === slug)
 
 	if (!post || !await isOpen(`/blog/${post.slug}`)) {
-		return
+		return closedMetadata
 	}
 
 	let {

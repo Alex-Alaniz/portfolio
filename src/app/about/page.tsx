@@ -1,12 +1,12 @@
 import { Avatar, Button, Flex, Heading, Icon, SmartImage, Tag, Text } from '@/once-ui/components';
 import { person, about, social, baseURL } from '@/app/resources'
-import { isOpen, RouteGuard } from '@/app/components/RouteGuard';
+import { closedMetadata, isOpen, RouteGuard } from '@/app/components/RouteGuard';
 import TableOfContents from '@/app/about/components/TableOfContents';
 import styles from '@/app/about/about.module.scss'
 
 export async function generateMetadata() {
 	if (!await isOpen('/about')) {
-		return {}; // The site's own title and summary
+		return closedMetadata;
 	}
 
 	const title = about.title;

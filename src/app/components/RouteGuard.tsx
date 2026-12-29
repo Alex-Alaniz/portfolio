@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
 
@@ -19,6 +20,14 @@ export async function isOpen(path: string) {
     // Reading a cookie makes a page render on every visit, so only locked pages do it.
     return !isLocked(path) || isValidPass((await cookies()).get(passCookie)?.value);
 }
+
+/**
+ * What generateMetadata gives for a page that isn't open: nothing of the page's own, so the site's title and
+ * summary show, and a note that keeps search engines from listing the address.
+ */
+export const closedMetadata: Metadata = {
+    robots: { index: false, follow: false },
+};
 
 interface RouteGuardProps {
     path: string; // The page's own address

@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import { AvatarGroup, Button, Flex, Tag, Text } from '@/once-ui/components';
 import { isEnabled } from '@/app/access';
 import { CustomMDX } from '@/app/components/mdx';
-import { isOpen } from '@/app/components/RouteGuard';
+import { closedMetadata, isOpen } from '@/app/components/RouteGuard';
 import { SectionHeader } from '@/app/components/SectionHeader';
 import { baseURL, experiments, person, work } from '@/app/resources';
 import { formatDate, getProjects, Project, Section } from '@/app/utils';
@@ -18,7 +18,7 @@ export async function projectMetadata(section: Section, slug: string): Promise<M
 	const project = findProject(section, slug);
 
 	if (!project || !await isOpen(project.href)) {
-		return {};
+		return closedMetadata;
 	}
 
 	const { title, summary: description, publishedAt: publishedTime } = project.metadata;
