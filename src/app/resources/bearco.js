@@ -1,5 +1,6 @@
 // The $BEARCO experiment: the token, and what its stream panel says when there is no stream.
-// Not in config.js or content.js, and not in index.ts: the menu's script brings those along on every page, and the
+// A file of its own, not part of config.js, content.js or index.ts: the stream panel runs in the browser and imports
+// this file, and whatever such a file imports, every visitor can load. Those files hold every page's texts, and the
 // rest of the site doesn't mention the token.
 
 const bearco = {
