@@ -2,6 +2,8 @@ import fs from 'fs';
 import path from 'path';
 import matter from 'gray-matter';
 
+import { mayBeNamedOn } from '@/app/access';
+
 type Team = {
     name: string;
     role: string;
@@ -103,6 +105,20 @@ export function getProjects(section: Section): Project[] {
             return { ...post, hasPage, href };
         })
         .sort((a, b) => a.metadata.order - b.metadata.order);
+}
+
+/*
+ * What the page at `on` may show of a list: nothing that is switched off, and nothing that is locked unless that
+ * page is locked too (mayBeNamedOn in src/app/access.ts). Cards, the data for search engines and the sitemap take
+ * their lists from here. getPosts and getProjects give everything, for a page's own content behind its RouteGuard.
+ */
+export function postsOn(on: string) {
+    return getPosts().filter((post) => mayBeNamedOn(on, `/blog/${post.slug}`));
+}
+
+// A project's settings go by `/${section}/${slug}`, also when it has no page of its own and its card leads elsewhere.
+export function projectsOn(on: string, section: Section) {
+    return getProjects(section).filter((project) => mayBeNamedOn(on, `/${section}/${project.slug}`));
 }
 
 export function formatDate(date: string, includeRelative = false) {

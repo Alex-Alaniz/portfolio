@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 
 import { AvatarGroup, Button, Flex, Tag, Text } from '@/once-ui/components';
+import { isEnabled } from '@/app/access';
 import { CustomMDX } from '@/app/components/mdx';
 import { isOpen } from '@/app/components/RouteGuard';
 import { SectionHeader } from '@/app/components/SectionHeader';
@@ -80,13 +81,16 @@ export function ProjectPage({ project, section }: ProjectPageProps) {
 					}),
 				}}
 			/>
-			<Button
-				href={`/${section}`}
-				variant="tertiary"
-				size="s"
-				prefixIcon="chevronLeft">
-				{sections[section].label}
-			</Button>
+			{/* A page can be on while its section is switched off: then there is nothing to go back to */}
+			{isEnabled(`/${section}`) && (
+				<Button
+					href={`/${section}`}
+					variant="tertiary"
+					size="s"
+					prefixIcon="chevronLeft">
+					{sections[section].label}
+				</Button>
+			)}
 			<Flex
 				fillWidth gap="16"
 				direction="column">

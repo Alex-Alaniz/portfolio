@@ -2,18 +2,19 @@ import Link from 'next/link';
 import classNames from 'classnames';
 
 import { Flex, Heading, Icon, Tag, Text } from '@/once-ui/components';
-import { getProjects, Section } from '@/app/utils';
+import { projectsOn, Section } from '@/app/utils';
 
 import styles from '@/app/components/ProjectCards.module.scss';
 
 interface ProjectCardsProps {
 	section: Section;
+	shownOn: string; // The address of the page that shows these cards: it decides which projects may be among them
 }
 
-export function ProjectCards({ section }: ProjectCardsProps) {
+export function ProjectCards({ section, shownOn }: ProjectCardsProps) {
 	return (
 		<div className={classNames(styles.cards, styles[section])}>
-			{getProjects(section).map(({ slug, metadata, hasPage, href }, index) => (
+			{projectsOn(shownOn, section).map(({ slug, metadata, hasPage, href }, index) => (
 				<article key={slug} className={styles.card}>
 					<Flex direction="column" gap="12">
 						<Text className={styles.label}>

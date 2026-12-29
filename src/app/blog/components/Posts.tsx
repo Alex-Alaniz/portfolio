@@ -1,20 +1,22 @@
 import Link from 'next/link';
 
-import { getPosts } from '@/app/utils';
+import { postsOn } from '@/app/utils';
 import { Flex, Grid, Heading, Text } from '@/once-ui/components';
 
 import styles from '@/app/blog/components/Posts.module.scss';
 
 interface PostsProps {
+    shownOn: string; // The address of the page that shows these cards: it decides which posts may be among them
     range?: [number] | [number, number];
     columns?: '1' | '2' | '3';
 }
 
 export function Posts({
+    shownOn,
     range,
     columns = '1'
 }: PostsProps) {
-    let allBlogs = getPosts();
+    let allBlogs = postsOn(shownOn);
 
     const sortedBlogs = allBlogs.sort((a, b) => {
         return new Date(b.metadata.publishedAt).getTime() - new Date(a.metadata.publishedAt).getTime();

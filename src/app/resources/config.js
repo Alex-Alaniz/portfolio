@@ -12,6 +12,10 @@ const routes = {
 
 // Pages that ask for a password, for example '/about': true. None does at the moment.
 // The password is not in this file: it is PAGE_PASSWORD in the server's settings (.env.example).
+//
+// In both lists a section's entry covers its pages, and a page's own entry wins: with '/blog': true and
+// '/blog/a-post': false here, every post asks for the password but that one. Cards, the data for search engines
+// and the sitemap leave out what is switched off or locked.
 const protectedRoutes = {}
 
 // Matches bearified.co. The custom colors are in src/once-ui/tokens/scheme.scss,

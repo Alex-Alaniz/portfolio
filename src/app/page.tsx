@@ -1,13 +1,15 @@
 import React from 'react';
 
 import { Button, Flex, Heading, Text } from '@/once-ui/components';
+import { isEnabled } from '@/app/access';
 import { Mailchimp } from '@/app/components';
 import { ProjectCards } from '@/app/components/ProjectCards';
 import { RouteGuard } from '@/app/components/RouteGuard';
 import { SectionHeader } from '@/app/components/SectionHeader';
 import { SplitFlap } from '@/app/components/SplitFlap';
 import { Posts } from '@/app/blog/components/Posts';
-import { baseURL, blog, experiments, home, newsletter, person, routes, work } from '@/app/resources'
+import { baseURL, blog, experiments, home, newsletter, person, work } from '@/app/resources'
+import { postsOn, projectsOn } from '@/app/utils';
 
 import styles from '@/app/page.module.scss';
 
@@ -49,6 +51,27 @@ export default function Page() {
 }
 
 function Home() {
+	// A section whose projects or posts are all switched off or locked is left out, and the others are numbered
+	// as they come. The cards themselves leave out what this page may not show.
+	const sections = [
+		{
+			...work,
+			shown: projectsOn('/', 'work').length > 0,
+			cards: <ProjectCards section="work" shownOn="/"/>,
+		},
+		{
+			...experiments,
+			shown: projectsOn('/', 'experiments').length > 0,
+			cards: <ProjectCards section="experiments" shownOn="/"/>,
+		},
+		{
+			...blog,
+			title: blog.label,
+			shown: postsOn('/').length > 0,
+			cards: <Posts range={[1,2]} columns="2" shownOn="/"/>,
+		},
+	].filter((section) => section.shown);
+
 	return (
 		<Flex
 			maxWidth="m" fillWidth gap="xl"
@@ -88,33 +111,25 @@ function Home() {
 						{home.subline}
 					</Text>
 				</Flex>
-				<Flex wrap className={styles.buttons}>
-					<Button
-						href="/about"
-						variant="tertiary"
-						suffixIcon="bitmapChevron"
-						className={styles.button}>
-						About me
-					</Button>
+				{isEnabled('/about') && (
+					<Flex wrap className={styles.buttons}>
+						<Button
+							href="/about"
+							variant="tertiary"
+							suffixIcon="bitmapChevron"
+							className={styles.button}>
+							About me
+						</Button>
+					</Flex>
+				)}
+			</Flex>
+
+			{sections.map(({ kicker, title, note, cards }, index) => (
+				<Flex as="section" key={kicker} fillWidth direction="column" gap="32">
+					<SectionHeader index={String(index + 1).padStart(2, '0')} label={kicker} title={title} note={note}/>
+					{cards}
 				</Flex>
-			</Flex>
-
-			<Flex as="section" fillWidth direction="column" gap="32">
-				<SectionHeader index="01" label={work.kicker} title={work.title} note={work.note}/>
-				<ProjectCards section="work"/>
-			</Flex>
-
-			<Flex as="section" fillWidth direction="column" gap="32">
-				<SectionHeader index="02" label={experiments.kicker} title={experiments.title} note={experiments.note}/>
-				<ProjectCards section="experiments"/>
-			</Flex>
-
-			{routes['/blog'] && (
-				<Flex as="section" fillWidth direction="column" gap="32">
-					<SectionHeader index="03" label={blog.kicker} title={blog.label} note={blog.note}/>
-					<Posts range={[1,2]} columns="2"/>
-				</Flex>
-			)}
+			))}
 
 			{ newsletter.display &&
 				<Mailchimp/>

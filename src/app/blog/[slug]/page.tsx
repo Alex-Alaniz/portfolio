@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation'
+import { isEnabled } from '@/app/access'
 import { CustomMDX } from '@/app/components/mdx'
 import { isOpen, RouteGuard } from '@/app/components/RouteGuard'
 import { formatDate, getPosts } from '@/app/utils'
@@ -109,13 +110,16 @@ function Blog({ slug }: { slug: string }) {
 					}),
 				}}
 			/>
-			<Button
-				href="/blog"
-				variant="tertiary"
-				size="s"
-				prefixIcon="chevronLeft">
-				Posts
-			</Button>
+			{/* A post can be on while the blog is switched off: then there is nothing to go back to */}
+			{isEnabled('/blog') && (
+				<Button
+					href="/blog"
+					variant="tertiary"
+					size="s"
+					prefixIcon="chevronLeft">
+					Posts
+				</Button>
+			)}
 			<Heading
 				variant="display-strong-s">
 				{post.metadata.title}

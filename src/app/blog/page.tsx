@@ -79,7 +79,7 @@ function Blog() {
 				fillWidth
 				direction="column" gap="l">
 				<SectionHeader as="h1" label={blog.kicker} title={blog.title} note={blog.note}/>
-				<Posts columns="3"/>
+				<Posts columns="3" shownOn="/blog"/>
 			</Flex>
             {newsletter.display && (
                 <Mailchimp/>

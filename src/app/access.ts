@@ -10,14 +10,29 @@ import { protectedRoutes, routes } from '@/app/resources/config';
 const enabled = routes as Record<string, boolean | undefined>;
 const locked = protectedRoutes as Record<string, boolean | undefined>;
 
-export function isEnabled(path: string) {
-    const section = `/${path.split('/')[1]}`; // "/blog" for "/blog/a-post"
+// A page's own entry wins. Without one, its section's entry counts: "/blog" for "/blog/a-post".
+function setting(table: Record<string, boolean | undefined>, path: string) {
+    return table[path] ?? table[`/${path.split('/')[1]}`];
+}
 
-    return enabled[path] ?? enabled[section] ?? true;
+export function isEnabled(path: string) {
+    return setting(enabled, path) ?? true;
 }
 
 export function isLocked(path: string) {
-    return locked[path] ?? false;
+    return setting(locked, path) ?? false;
+}
+
+/**
+ * Whether the page at `on` may name the page at `address`: show its card, link to it, or give its title and
+ * summary to search engines. A switched-off page is named nowhere. A locked page is named only on locked pages:
+ * whoever reads one of those has the password.
+ *
+ * The settings alone decide, not the visitor's cookie. Reading the cookie would make the homepage and the lists
+ * render on every visit.
+ */
+export function mayBeNamedOn(on: string, address: string) {
+    return isEnabled(address) && (!isLocked(address) || isLocked(on));
 }
 
 /** The cookie that holds a visitor's pass, and how long a pass lasts, in seconds. */
