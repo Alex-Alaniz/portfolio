@@ -10,7 +10,8 @@ const routes = {
     '/gallery':     true,
 }
 
-// No protected routes needed
+// Pages that ask for a password, for example '/about': true. None does at the moment.
+// The password is not in this file: it is PAGE_PASSWORD in the server's settings (.env.example).
 const protectedRoutes = {}
 
 // Matches bearified.co. The custom colors are in src/once-ui/tokens/scheme.scss,
