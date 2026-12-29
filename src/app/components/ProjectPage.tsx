@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 
 import { AvatarGroup, Button, Flex, Tag, Text } from '@/once-ui/components';
 import { isEnabled } from '@/app/access';
@@ -10,7 +11,7 @@ import { formatDate, getProjects, Project, Section } from '@/app/utils';
 
 const sections = { work, experiments };
 
-export function findProject(section: Section, slug: string): Project | undefined {
+function findProject(section: Section, slug: string): Project | undefined {
 	return getProjects(section).find((project) => project.hasPage && project.slug === slug);
 }
 
@@ -50,11 +51,18 @@ export async function projectMetadata(section: Section, slug: string): Promise<M
 }
 
 interface ProjectPageProps {
-	project: Project;
 	section: Section;
+	slug: string;
 }
 
-export function ProjectPage({ project, section }: ProjectPageProps) {
+// For inside a RouteGuard: it is the guard that decides whether any of this may be looked up.
+export function ProjectPage({ section, slug }: ProjectPageProps) {
+	const project = findProject(section, slug);
+
+	if (!project) {
+		notFound();
+	}
+
 	const { title, summary, publishedAt, label, tags, link, team } = project.metadata;
 
 	return (

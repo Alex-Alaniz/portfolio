@@ -13,7 +13,9 @@ interface BlogParams {
     }>;
 }
 
-// Only the addresses listed below exist. Anything else is a 404.
+// Only the addresses listed below exist: anything else is a 404. That holds while no post is locked. A locked page is
+// made anew on every visit, and then Next.js asks this file for any address: so Blog answers 404 itself for a post
+// that it doesn't have.
 export const dynamicParams = false;
 
 export async function generateStaticParams() {
