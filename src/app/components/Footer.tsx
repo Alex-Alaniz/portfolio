@@ -1,4 +1,4 @@
-import { Flex, IconButton, SmartLink, Text } from "@/once-ui/components"
+import { Flex, IconButton, Text } from "@/once-ui/components"
 import { person, social } from '@/app/resources'
 
 import styles from '@/app/components/Footer.module.scss';
@@ -21,7 +21,7 @@ export const Footer = () => {
                 <Text
                     className={styles.text}
                     onBackground="neutral-weak">
-                    © {currentYear} / <Text onBackground="neutral-strong">{person.name}</Text> / <SmartLink style={{margin: 0, padding: 0}} href="https://pump.fun/coin/FdFUGJSzJXDCZemQbkBwYs3tZEvixyEc8cZfRqJrpump">$BEARCO</SmartLink>
+                    © {currentYear} / <Text onBackground="neutral-strong">{person.name}</Text>
                 </Text>
                 <Flex
                     gap="16">

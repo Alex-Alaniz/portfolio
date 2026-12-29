@@ -1,6 +1,4 @@
-import { notFound } from 'next/navigation';
-
-import { findProject, ProjectPage, projectMetadata } from '@/app/components/ProjectPage';
+import { ProjectPage, projectMetadata } from '@/app/components/ProjectPage';
 import { RouteGuard } from '@/app/components/RouteGuard';
 import { getProjects } from '@/app/utils';
 
@@ -10,7 +8,9 @@ interface ProjectParams {
 	}>;
 }
 
-// Only the addresses listed below exist. Anything else is a 404.
+// Only the addresses listed below exist: anything else is a 404. That holds while no project here is locked. A locked
+// page is made anew on every visit, and then Next.js asks this file for any address: so ProjectPage answers 404 itself
+// for a project that it doesn't have.
 export const dynamicParams = false;
 
 export function generateStaticParams() {
@@ -27,15 +27,12 @@ export async function generateMetadata({ params }: ProjectParams) {
 
 export default async function Page({ params }: ProjectParams) {
 	const { slug } = await params;
-	const project = findProject('work', slug);
 
-	if (!project) {
-		notFound();
-	}
-
+	// ProjectPage gets the address alone and looks the project up itself. What a page hands to a component is part of
+	// the page's data even while the guard shows the password form in its place: `next dev` sends it to the browser.
 	return (
-		<RouteGuard path={project.href}>
-			<ProjectPage project={project} section="work"/>
+		<RouteGuard path={`/work/${slug}`}>
+			<ProjectPage section="work" slug={slug}/>
 		</RouteGuard>
 	);
 }

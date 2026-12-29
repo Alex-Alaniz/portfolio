@@ -7,17 +7,14 @@ import classNames from 'classnames';
 import { Flex, Icon, ToggleButton } from "@/once-ui/components"
 import styles from '@/app/components/Header.module.scss'
 
-import { routes, display } from '@/app/resources'
-import { person, home, about, blog, work, experiments, gallery } from '@/app/resources'
-
-const menu = [
-    { href: '/',            icon: 'home',        label: home.label },
-    { href: '/about',       icon: 'person',      label: about.label },
-    { href: '/work',        icon: 'grid',        label: work.label },
-    { href: '/experiments', icon: 'experiments', label: experiments.label },
-    { href: '/blog',        icon: 'book',        label: blog.label },
-    { href: '/gallery',     icon: 'gallery',     label: gallery.label },
-] as const;
+// Nothing from src/app/resources is imported here. This file's script loads on every page, and it would bring
+// everything in those files along: the texts of pages that are locked or switched off too. The layout hands over
+// the little that the menu shows.
+interface HeaderProps {
+    menu: { href: string; icon: string; label: string }[];
+    location?: string;
+    showTime?: boolean;
+}
 
 type TimeDisplayProps = {
     timeZone: string;
@@ -56,7 +53,7 @@ const TimeDisplay: React.FC<TimeDisplayProps> = ({ timeZone, locale = 'en-GB' })
 
 export default TimeDisplay;
 
-export const Header = () => {
+export const Header = ({ menu, location, showTime }: HeaderProps) => {
     const pathname = usePathname() ?? '';
 
     return (
@@ -71,16 +68,14 @@ export const Header = () => {
                 paddingLeft="12" fillWidth
                 alignItems="center"
                 className={styles.side}>
-                { display.location && (
-                    <>{person.location}</>
-                )}
+                {location}
             </Flex>
             <Flex
                 as="nav" aria-label="Main"
                 background="neutral-medium" border="neutral-medium" borderStyle="solid-1"
                 padding="4"
                 justifyContent="center">
-                { menu.filter(({ href }) => routes[href]).map(({ href, icon, label }) => {
+                { menu.map(({ href, icon, label }) => {
                     const selected = href === '/' ? pathname === '/' : pathname.startsWith(href);
 
                     // Phones show the icons and wider screens show the words, so the name is always given.
@@ -104,7 +99,7 @@ export const Header = () => {
                 paddingRight="12" fillWidth
                 justifyContent="flex-end" alignItems="center"
                 className={styles.side}>
-                { display.time && (
+                { showTime && (
                     <TimeDisplay timeZone="America/New_York"/>
                 )}
             </Flex>

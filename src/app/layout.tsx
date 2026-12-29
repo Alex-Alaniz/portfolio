@@ -6,8 +6,9 @@ import "@/app/globals.scss";
 import classNames from 'classnames';
 
 import { Flex } from '@/once-ui/components'
+import { isEnabled } from '@/app/access';
 import { Footer, Header } from "@/app/components";
-import { baseURL, home, person, style } from '@/app/resources'
+import { about, baseURL, blog, display, experiments, gallery, home, person, style, work } from '@/app/resources'
 
 import { Bebas_Neue, IBM_Plex_Mono, IBM_Plex_Sans } from 'next/font/google'
 
@@ -62,6 +63,16 @@ const flap = Bebas_Neue({
 	weight: '400',
 })
 
+// Every section that is switched on. A locked one stays in the menu: its link leads to the question for the password.
+const menu = [
+	{ href: '/',            icon: 'home',        label: home.label },
+	{ href: '/about',       icon: 'person',      label: about.label },
+	{ href: '/work',        icon: 'grid',        label: work.label },
+	{ href: '/experiments', icon: 'experiments', label: experiments.label },
+	{ href: '/blog',        icon: 'book',        label: blog.label },
+	{ href: '/gallery',     icon: 'gallery',     label: gallery.label },
+].filter(({ href }) => isEnabled(href));
+
 interface RootLayoutProps {
 	children: React.ReactNode;
 }
@@ -89,7 +100,7 @@ export default function RootLayout({ children } : RootLayoutProps) {
 					fillWidth
 					minHeight="16">
 				</Flex>
-				<Header/>
+				<Header menu={menu} location={display.location ? person.location : undefined} showTime={display.time}/>
 				<Flex
 					zIndex={0}
 					fillWidth paddingY="l" paddingX="l"

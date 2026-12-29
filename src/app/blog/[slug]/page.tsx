@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation'
+import { isEnabled } from '@/app/access'
 import { CustomMDX } from '@/app/components/mdx'
-import { isOpen, RouteGuard } from '@/app/components/RouteGuard'
+import { closedMetadata, isOpen, RouteGuard } from '@/app/components/RouteGuard'
 import { formatDate, getPosts } from '@/app/utils'
 import { Avatar, Button, Flex, Heading, Text } from '@/once-ui/components'
 
@@ -12,7 +13,9 @@ interface BlogParams {
     }>;
 }
 
-// Only the addresses listed below exist. Anything else is a 404.
+// Only the addresses listed below exist: anything else is a 404. That holds while no post is locked. A locked page is
+// made anew on every visit, and then Next.js asks this file for any address: so Blog answers 404 itself for a post
+// that it doesn't have.
 export const dynamicParams = false;
 
 export async function generateStaticParams() {
@@ -28,7 +31,7 @@ export async function generateMetadata({ params }: BlogParams) {
 	let post = getPosts().find((post) => post.slug === slug)
 
 	if (!post || !await isOpen(`/blog/${post.slug}`)) {
-		return
+		return closedMetadata
 	}
 
 	let {
@@ -109,13 +112,16 @@ function Blog({ slug }: { slug: string }) {
 					}),
 				}}
 			/>
-			<Button
-				href="/blog"
-				variant="tertiary"
-				size="s"
-				prefixIcon="chevronLeft">
-				Posts
-			</Button>
+			{/* A post can be on while the blog is switched off: then there is nothing to go back to */}
+			{isEnabled('/blog') && (
+				<Button
+					href="/blog"
+					variant="tertiary"
+					size="s"
+					prefixIcon="chevronLeft">
+					Posts
+				</Button>
+			)}
 			<Heading
 				variant="display-strong-s">
 				{post.metadata.title}

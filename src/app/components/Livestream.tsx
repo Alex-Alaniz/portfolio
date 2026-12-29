@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 import Hls from 'hls.js';
 import classNames from 'classnames';
 import { Flex, Button } from '@/once-ui/components';
-import { bearco, livestream } from '@/app/resources';
+import { bearco, livestream } from '@/app/resources/bearco';
 import styles from './Livestream.module.scss';
 
 interface StreamData {
@@ -52,7 +52,11 @@ const formatBitrate = (bitrate: number): string => {
     return `${bitrate.toFixed(0)} Kbps`;
 };
 
-export const Livestream = () => {
+interface LivestreamProps {
+    narrow?: boolean; // In a column of text: laid out as on a phone, whatever the screen
+}
+
+export const Livestream = ({ narrow = false }: LivestreamProps) => {
     const videoRef = useRef<HTMLVideoElement>(null);
     const hlsRef = useRef<Hls | null>(null);
     const containerRef = useRef<HTMLDivElement>(null);
@@ -619,7 +623,8 @@ export const Livestream = () => {
         <Flex
             fillWidth
             direction="column"
-            gap="20">
+            gap="20"
+            className={classNames(narrow && styles.narrow)}>
             <div className={classNames(styles.panel, hasVideo && styles.live)}>
                 <div className={styles.bar}>
                     <span className={styles.squares} aria-hidden="true"><i/><i/><i/></span>

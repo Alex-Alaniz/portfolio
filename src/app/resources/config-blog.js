@@ -11,7 +11,7 @@ const routes = {
 }
 
 // Enable password protection on selected routes
-// Set password in pages/api/authenticate.ts
+// The password is PAGE_PASSWORD in the server's settings: see .env.example
 const protectedRoutes = {
     
 }

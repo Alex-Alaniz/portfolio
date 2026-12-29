@@ -1,17 +1,23 @@
 import React from 'react';
 
 import { Button, Flex, Heading, Text } from '@/once-ui/components';
-import { Livestream, Mailchimp } from '@/app/components';
+import { isEnabled, mayBeNamedOn } from '@/app/access';
+import { Mailchimp } from '@/app/components';
 import { ProjectCards } from '@/app/components/ProjectCards';
-import { RouteGuard } from '@/app/components/RouteGuard';
+import { closedMetadata, isOpen, RouteGuard } from '@/app/components/RouteGuard';
 import { SectionHeader } from '@/app/components/SectionHeader';
 import { SplitFlap } from '@/app/components/SplitFlap';
 import { Posts } from '@/app/blog/components/Posts';
-import { baseURL, bearco, blog, experiments, home, livestream, newsletter, person, routes, work } from '@/app/resources'
+import { baseURL, blog, experiments, home, mailchimp, newsletter, person, work } from '@/app/resources'
+import { postsOn, projectsOn } from '@/app/utils';
 
 import styles from '@/app/page.module.scss';
 
-export function generateMetadata() {
+export async function generateMetadata() {
+	if (!await isOpen('/')) {
+		return closedMetadata;
+	}
+
 	const title = home.title;
 	const description = home.description;
 	const ogImage = `${baseURL}${person.avatar}`;
@@ -49,6 +55,30 @@ export default function Page() {
 }
 
 function Home() {
+	// A section whose projects or posts are all switched off or locked is left out, and the others are numbered
+	// as they come. The cards themselves leave out what this page may not show.
+	const sections = [
+		{
+			...work,
+			list: '/work',
+			shown: projectsOn('/', 'work').length > 0,
+			cards: <ProjectCards section="work" shownOn="/"/>,
+		},
+		{
+			...experiments,
+			list: '/experiments',
+			shown: projectsOn('/', 'experiments').length > 0,
+			cards: <ProjectCards section="experiments" shownOn="/"/>,
+		},
+		{
+			...blog,
+			title: blog.label,
+			list: '/blog',
+			shown: postsOn('/').length > 0,
+			cards: <Posts range={[1,2]} columns="2" shownOn="/"/>,
+		},
+	].filter((section) => section.shown);
+
 	return (
 		<Flex
 			maxWidth="m" fillWidth gap="xl"
@@ -88,48 +118,38 @@ function Home() {
 						{home.subline}
 					</Text>
 				</Flex>
-				<Flex wrap className={styles.buttons}>
-					<Button
-						href="/about"
-						variant="tertiary"
-						suffixIcon="bitmapChevron"
-						className={styles.button}>
-						About me
-					</Button>
-					<Button
-						href={bearco.pumpFunUrl}
-						variant="tertiary"
-						suffixIcon="bitmapChevron"
-						className={styles.button}>
-						$BEARCO token
-					</Button>
-				</Flex>
+				{isEnabled('/about') && (
+					<Flex wrap className={styles.buttons}>
+						<Button
+							href="/about"
+							variant="tertiary"
+							suffixIcon="bitmapChevron"
+							className={styles.button}>
+							About me
+						</Button>
+					</Flex>
+				)}
 			</Flex>
 
-			<Flex as="section" fillWidth direction="column" gap="32">
-				<SectionHeader index="01" label={work.kicker} title={work.title} note={work.note}/>
-				<ProjectCards section="work"/>
-			</Flex>
+			{sections.map(({ list, label, kicker, title, note, cards }, index) => {
+				// A page can be open while its section's list is switched off or locked. Its card shows here all the
+				// same, but under the section's name alone: the kicker, the title and the note head that list too.
+				const named = mayBeNamedOn('/', list);
 
-			<Flex as="section" fillWidth direction="column" gap="32">
-				<SectionHeader index="02" label={livestream.kicker} title={livestream.title} note={livestream.note}/>
-				<Livestream/>
-			</Flex>
-
-			<Flex as="section" fillWidth direction="column" gap="32">
-				<SectionHeader index="03" label={experiments.kicker} title={experiments.title} note={experiments.note}/>
-				<ProjectCards section="experiments"/>
-			</Flex>
-
-			{routes['/blog'] && (
-				<Flex as="section" fillWidth direction="column" gap="32">
-					<SectionHeader index="04" label={blog.kicker} title={blog.label} note={blog.note}/>
-					<Posts range={[1,2]} columns="2"/>
-				</Flex>
-			)}
+				return (
+					<Flex as="section" key={list} fillWidth direction="column" gap="32">
+						<SectionHeader
+							index={String(index + 1).padStart(2, '0')}
+							label={named ? kicker : undefined}
+							title={named ? title : label}
+							note={named ? note : undefined}/>
+						{cards}
+					</Flex>
+				);
+			})}
 
 			{ newsletter.display &&
-				<Mailchimp/>
+				<Mailchimp action={mailchimp.action} title={newsletter.title} description={newsletter.description}/>
 			}
 		</Flex>
 	);

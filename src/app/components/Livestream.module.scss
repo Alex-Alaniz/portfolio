@@ -454,7 +454,9 @@
     }
 }
 
-@media (--m) {
+/* With less room. Both are used twice: on a small screen, and in a column of text on any screen. */
+
+@mixin tight {
     /* No room for this beside the live badge */
     .shortcuts {
         display: none;
@@ -465,15 +467,19 @@
     }
 }
 
-@media (--s) {
+@mixin stacked {
     .panel {
         grid-template-columns: minmax(0, 1fr);
     }
 
     .picture {
-        min-height: 13rem;
         border-right: 0;
         border-bottom: 1px solid var(--neutral-border-strong);
+    }
+
+    /* A live picture keeps the shape of its video. */
+    .panel:not(.live) .picture {
+        min-height: 13rem;
     }
 
     .badge {
@@ -520,6 +526,19 @@
     .quality {
         flex: 1;
     }
+}
+
+@media (--m) {
+    @include tight;
+}
+
+@media (--s) {
+    @include stacked;
+}
+
+.narrow {
+    @include tight;
+    @include stacked;
 }
 
 @keyframes blink {

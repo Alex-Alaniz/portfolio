@@ -1,28 +1,33 @@
+import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
 
+import { isEnabled, isLocked, isValidPass, passCookie } from '@/app/access';
 import { PasswordForm } from '@/app/components/PasswordForm';
-import { protectedRoutes, routes } from '@/app/resources';
-
-const enabled = routes as Record<string, boolean | undefined>;
-const locked = protectedRoutes as Record<string, boolean | undefined>;
-
-function isEnabled(path: string) {
-    const section = `/${path.split('/')[1]}`; // "/blog" for "/blog/a-post"
-
-    return enabled[path] ?? enabled[section] ?? true;
-}
 
 /**
- * Whether this visitor may see the page at this address: it is switched on, and not waiting for its password.
+ * Whether this visitor may see the page at this address: it is switched on, and if it is locked, the visitor's
+ * cookie holds a pass that the password has signed and that hasn't ended (src/app/access.ts).
  *
  * A page's title and summary say what is on it, so generateMetadata asks this too. Don't forget to await it:
  * without that, the answer always counts as yes, and nothing warns about it.
  */
 export async function isOpen(path: string) {
+    if (!isEnabled(path)) {
+        return false;
+    }
+
     // Reading a cookie makes a page render on every visit, so only locked pages do it.
-    return isEnabled(path) && (!locked[path] || (await cookies()).get('authToken')?.value === 'authenticated');
+    return !isLocked(path) || isValidPass((await cookies()).get(passCookie)?.value);
 }
+
+/**
+ * What generateMetadata gives for a page that isn't open: nothing of the page's own, so the site's title and
+ * summary show, and a note that keeps search engines from listing the address.
+ */
+export const closedMetadata: Metadata = {
+    robots: { index: false, follow: false },
+};
 
 interface RouteGuardProps {
     path: string; // The page's own address

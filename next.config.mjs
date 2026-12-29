@@ -16,6 +16,11 @@ const movedProjects = [
     'design-system',
 ];
 
+// This post is now part of an experiment's page. Links to its old address lead to where its text is.
+const movedPosts = {
+    'tokenizing-software-agency': '/experiments/bearco-token#why-i-tokenized-my-software-agency-on-solana',
+};
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
     pageExtensions: ['ts', 'tsx', 'md', 'mdx'],
@@ -24,11 +29,18 @@ const nextConfig = {
         contentDispositionType: 'inline',
     },
     async redirects() {
-        return movedProjects.map((slug) => ({
-            source: `/work/${slug}`,
-            destination: `/experiments/${slug}`,
-            permanent: true,
-        }));
+        return [
+            ...movedProjects.map((slug) => ({
+                source: `/work/${slug}`,
+                destination: `/experiments/${slug}`,
+                permanent: true,
+            })),
+            ...Object.entries(movedPosts).map(([slug, destination]) => ({
+                source: `/blog/${slug}`,
+                destination,
+                permanent: true,
+            })),
+        ];
     },
 };
 

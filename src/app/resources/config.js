@@ -10,7 +10,12 @@ const routes = {
     '/gallery':     true,
 }
 
-// No protected routes needed
+// Pages that ask for a password, for example '/about': true. None does at the moment.
+// The password is not in this file: it is PAGE_PASSWORD in the server's settings (.env.example).
+//
+// In both lists a section's entry covers its pages, and a page's own entry wins: with '/blog': true and
+// '/blog/a-post': false here, every post asks for the password but that one. Cards, the data for search engines
+// and the sitemap leave out what is switched off or locked.
 const protectedRoutes = {}
 
 // Matches bearified.co. The custom colors are in src/once-ui/tokens/scheme.scss,
@@ -32,24 +37,8 @@ const display = {
     time:     true
 }
 
-// BEARCO token details
-const bearco = {
-    tokenAddress: 'FdFUGJSzJXDCZemQbkBwYs3tZEvixyEc8cZfRqJrpump',
-    pumpFunUrl: 'https://pump.fun/coin/FdFUGJSzJXDCZemQbkBwYs3tZEvixyEc8cZfRqJrpump',
-    livestreamEmbed: 'https://pump.fun/coin/FdFUGJSzJXDCZemQbkBwYs3tZEvixyEc8cZfRqJrpump',
-    // Direct OBS streaming config (Livepeer)
-    // Set these env vars to enable HD streaming directly from OBS
-    // LIVEPEER_API_KEY - Your Livepeer Studio API key
-    // LIVEPEER_STREAM_ID - Your stream ID from Livepeer
-    // LIVEPEER_PLAYBACK_ID - Your playback ID from Livepeer
-    directStream: {
-        enabled: process.env.NEXT_PUBLIC_DIRECT_STREAM_ENABLED === 'true',
-        provider: 'livepeer', // 'livepeer' | 'mux' | 'custom'
-    },
-}
-
 const mailchimp = {
     action: 'https://xyz.us9.list-manage.com/subscribe/post?u=1153ae1b6c4e7092b24e80a33&id=a06b65d8a7&f_id=00b73ee1f0'
 }
 
-export { routes, protectedRoutes, style, display, mailchimp, baseURL, bearco };
+export { routes, protectedRoutes, style, display, mailchimp, baseURL };

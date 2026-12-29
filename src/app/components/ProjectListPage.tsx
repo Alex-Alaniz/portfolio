@@ -2,17 +2,17 @@ import type { Metadata } from 'next';
 
 import { Flex } from '@/once-ui/components';
 import { ProjectCards } from '@/app/components/ProjectCards';
-import { isOpen } from '@/app/components/RouteGuard';
+import { closedMetadata, isOpen } from '@/app/components/RouteGuard';
 import { SectionHeader } from '@/app/components/SectionHeader';
 import { baseURL, experiments, person, work } from '@/app/resources';
-import { getProjects, Section } from '@/app/utils';
+import { projectsOn, Section } from '@/app/utils';
 
 // The Work and Experiments pages share everything but their text and their projects.
 const sections = { work, experiments };
 
 export async function projectListMetadata(section: Section): Promise<Metadata> {
 	if (!await isOpen(`/${section}`)) {
-		return {}; // The site's own title and summary
+		return closedMetadata;
 	}
 
 	const { title, description } = sections[section];
@@ -68,7 +68,7 @@ export function ProjectListPage({ section }: ProjectListPageProps) {
 							'@type': 'Person',
 							name: person.name,
 						},
-						hasPart: getProjects(section).map((project) => ({
+						hasPart: projectsOn(`/${section}`, section).map((project) => ({
 							'@type': 'CreativeWork',
 							headline: project.metadata.title,
 							description: project.metadata.summary,
@@ -79,7 +79,7 @@ export function ProjectListPage({ section }: ProjectListPageProps) {
 				}}
 			/>
 			<SectionHeader as="h1" label={kicker} title={title} note={note}/>
-			<ProjectCards section={section}/>
+			<ProjectCards section={section} shownOn={`/${section}`}/>
 		</Flex>
 	);
 }

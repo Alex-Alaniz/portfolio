@@ -1,11 +1,11 @@
 import { Flex } from "@/once-ui/components";
 import MasonryGrid from "./components/MasonryGrid";
-import { isOpen, RouteGuard } from "@/app/components/RouteGuard";
+import { closedMetadata, isOpen, RouteGuard } from "@/app/components/RouteGuard";
 import { baseURL, gallery, person } from "../resources";
 
 export async function generateMetadata() {
 	if (!await isOpen('/gallery')) {
-		return {}; // The site's own title and summary
+		return closedMetadata;
 	}
 
 	const title = gallery.title;
@@ -73,7 +73,7 @@ function Gallery() {
 					}),
 				}}
 			/>
-            <MasonryGrid/>
+            <MasonryGrid images={gallery.images}/>
         </Flex>
     );
 }
